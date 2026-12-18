@@ -13,7 +13,7 @@ header {
   background-position: center;
   background-repeat: no-repeat;
   /* Cover, but never wider than 1920px.
-     The photo is soft, so 1920px is half its pixels at 1x and all of them at 2x. */
+     The photo is 2560px, about all the detail the source holds. */
   background-size: min(max(100%, 177.78vh), 1920px) auto;
   text-align: right;
   color: white;
