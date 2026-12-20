@@ -1,0 +1,63 @@
+:host {
+  display: block;
+}
+
+figure {
+  padding: 1.25rem;
+  border-radius: 4px;
+  background: var(--mx-black);
+  color: var(--mx-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.head {
+  margin: 0 0 1rem;
+  color: var(--mx-paper);
+  font-weight: 700;
+}
+
+.bins {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 1.5rem;
+}
+
+/* The floor each pile rests on. */
+canvas {
+  display: block;
+  width: 100%;
+  height: 4rem;
+  border-bottom: 1px solid var(--mx-line);
+}
+
+.name {
+  margin: 0.75rem 0 0.25rem;
+  color: var(--mx-paper);
+  font-weight: 700;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.counts b {
+  color: var(--c);
+  font-size: 1.5rem;
+  letter-spacing: 0;
+}
+
+.me {
+  --c: var(--mx-blue);
+}
+
+.renovate {
+  --c: var(--mx-lime);
+}

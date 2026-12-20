@@ -1,6 +1,35 @@
+<section id="writing">
+  <div class="section-header" appReveal>
+    <h1 class="section-heading-dark">blog</h1>
+    <hr class="dark" />
+  </div>
+  <div class="portfolio-grid">
+    @for (post of posts; track post.slug) {
+      <div class="portfolio-item post-item" appReveal [revealDelay]="($index % 3) * 100">
+        <a [routerLink]="['/', post.slug]" class="portfolio-box post" [style.--theme]="post.theme">
+          <img
+            [ngSrc]="featureImage(post.slug)"
+            [alt]="post.imageAlt"
+            width="650"
+            height="366"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="post-title">{{ post.title }}</span>
+          <div class="portfolio-box-caption">
+            <div class="portfolio-box-caption-content">
+              <div class="project-category">{{ post.description }}</div>
+            </div>
+          </div>
+        </a>
+      </div>
+    }
+  </div>
+</section>
+
 <section id="portfolio">
   <div class="section-header" appReveal>
-    <h1 class="section-heading-dark">other work I'm proud of</h1>
+    <h1 class="section-heading-dark">apps I'm proud of</h1>
     <hr class="dark" />
   </div>
   <div class="portfolio-grid">

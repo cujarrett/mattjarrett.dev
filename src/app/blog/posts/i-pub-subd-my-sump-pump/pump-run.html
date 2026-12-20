@@ -1,0 +1,59 @@
+<div class="side">
+  <app-pit [level]="run().pit.level" [pumping]="run().pit.pumping" />
+  <button
+    type="button"
+    [disabled]="!loop.ready()"
+    [attr.aria-disabled]="!run().done"
+    (click)="start()"
+  >
+    {{ button() }}
+  </button>
+  <div class="readout" aria-live="polite">
+    <span class="text">{{ readout().text }}</span>
+    @for (line of readout().lines; track $index) {
+      <span class="line">{{ line }}</span>
+    }
+  </div>
+</div>
+
+<svg class="pipeline" viewBox="0 0 320 480" role="img" [attr.aria-label]="summary">
+  <rect class="frame" x="4" y="72" width="312" height="266" rx="8" />
+  <text class="frame-name" x="304" y="88">Platform building blocks</text>
+  <path class="rail" d="M38 24V456" />
+
+  @for (hop of hops(); track hop.name) {
+    <g [class]="hop.group" [class.active]="hop.active">
+      @switch (hop.kind) {
+        @case ('Topic') {
+          <path class="box" [attr.d]="'M14 ' + hop.middle + 'l12 -20h268l12 20l-12 20h-268z'" />
+        }
+        @case ('Subscription') {
+          <path class="box" [attr.d]="'M24 ' + hop.top + 'h282l-10 40h-282z'" />
+        }
+        @default {
+          <rect class="box" x="14" [attr.y]="hop.top" width="292" height="40" rx="8" />
+        }
+      }
+      <circle class="stop" cx="38" [attr.cy]="hop.middle" r="5" />
+      <text class="name" x="54" [attr.y]="hop.middle + (hop.kind ? -3 : 5)">{{ hop.name }}</text>
+      @if (hop.kind) {
+        <text class="kind" x="54" [attr.y]="hop.middle + 12">{{ hop.kind }}</text>
+      }
+      <text class="value" x="290" [attr.y]="hop.middle + 4">{{ hop.value }}</text>
+    </g>
+    @if (hop.gap) {
+      <path class="arrow" [attr.d]="'M34 ' + (hop.gap - 2) + 'l4 5l4 -5'" />
+      <text class="edge" x="50" [attr.y]="hop.gap + 4">{{ hop.edge }}</text>
+    }
+  }
+
+  @for (packet of packets(); track packet.id) {
+    <circle
+      class="packet"
+      cx="38"
+      cy="0"
+      r="7"
+      [style.transform]="'translateY(' + packet.y + 'px)'"
+    />
+  }
+</svg>

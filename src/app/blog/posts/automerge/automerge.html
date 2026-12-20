@@ -1,0 +1,68 @@
+<app-post-shell slug="automerge">
+  <p>
+    CI has been taking small tasks off my plate for years.
+    <em>Run the tests. Check the formatting. Build the artifact.</em> Don't merge if something
+    fails. Most routine checks had moved into CI. Dependency updates were still waiting on a human.
+  </p>
+  <p>
+    For a <code>1.2.3</code> → <code>1.2.4</code> update, I'd glance at the changelog, see green CI,
+    and merge it. If the checks passed, I was going to merge it anyway. What was I actually
+    reviewing? Was I adding value?
+  </p>
+  <p>I already had an answer for these PRs. I just hadn't automated it.</p>
+
+  <app-policy-flow class="wide" />
+
+  <p>
+    Patch, minor, and digest updates can automerge. Major updates stay manual. New releases have to
+    sit for seven days first to mitigate supply chain circus.
+  </p>
+  <p>
+    Security updates skip the wait when Renovate finds a fixed version through
+    <a href="https://osv.dev/" rel="noreferrer">OSV</a> (Open Source Vulnerabilities), a distributed
+    vulnerability database and data aggregator. A few dependencies have version ceilings for majors
+    I can't take until something else catches up, like TypeScript 7 before Angular supports it.
+    AdGuard made the blocklist because it runs <a routerLink="/homelab">my homelab</a> cluster DNS.
+  </p>
+
+  @if (fast(); as fast) {
+    <app-speed-chart class="wide" [speed]="fast" />
+  }
+
+  <p>
+    The month before automerge, I merged 129 dependency PRs by hand. The month after, I merged 31
+    and Renovate merged 202.
+    @if (sentence(); as text) {
+      <span>{{ text }}</span>
+    }
+  </p>
+  @if (since().length) {
+    <app-ball-bins class="wide" title="Every merge since automerge went on" [bins]="since()" />
+  }
+  <p>
+    Then the pipeline found some holes. Seven repos had GitHub auto-merge disabled. One still
+    required a CI check I'd renamed. The security fast path depended on a repository setting that
+    was off in most repos. Once those gaps were fixed, the policy worked pretty much as intended.
+  </p>
+  <p>
+    The bigger win isn't that I spend less time clicking Merge. It's that I'm not training myself or
+    other developers to speedrun a pile of meaningless PRs. If the pipeline can handle the routine
+    stuff, developers can spend their review time on the changes that actually need their attention.
+  </p>
+  <p>
+    That feels like the next step in automation to me. Not making everything automatic, but moving
+    routine decisions into the pipeline and fixing the gaps when they show up.<br /><br /><a
+      href="https://github.com/cujarrett/homelab/blob/main/.github/renovate-shared.json"
+      rel="noreferrer"
+      >Here's the config</a
+    >, for the curious.
+  </p>
+  <figure>
+    <img
+      ngSrc="/posts/automerge/desk.jpg"
+      width="1500"
+      height="750"
+      alt="Three photos side by side. A pink sticky note on a monitor stand reads I love you, you will be amazing today. A trailing plant sits beside a turntable with a teal record. Two framed certificates hang on a wall."
+    />
+  </figure>
+</app-post-shell>

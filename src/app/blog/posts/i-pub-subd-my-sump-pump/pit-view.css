@@ -1,0 +1,98 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.water {
+  fill: var(--color-s1);
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* A short ease hides the step when the pipe drains back. */
+.water,
+.float {
+  transition: transform 0.12s linear;
+}
+
+.ground,
+.marks,
+.pipe,
+.flow {
+  fill: none;
+}
+
+.ground {
+  stroke: var(--color-muted);
+  stroke-width: 2;
+}
+
+.marks {
+  stroke: var(--color-muted);
+}
+
+text {
+  fill: var(--color-ink-2);
+  font-size: 9px;
+}
+
+.pipe {
+  stroke: var(--color-muted);
+  stroke-width: 7;
+}
+
+.flow {
+  stroke: var(--color-s1);
+  stroke-width: 3;
+  stroke-dasharray: 5 7;
+  opacity: 0;
+}
+
+.flow.on {
+  opacity: 1;
+  animation: flow 0.45s linear infinite;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+.pump {
+  fill: var(--color-panel);
+  stroke: var(--color-ink-2);
+  stroke-width: 2;
+}
+
+.pump.on {
+  fill: var(--color-s1);
+  stroke: var(--color-ink);
+}
+
+.float {
+  fill: var(--color-bg);
+  stroke: var(--color-ink-2);
+  stroke-width: 2;
+}
+
+.float.on {
+  fill: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water,
+  .float {
+    transition: none;
+  }
+
+  .flow.on {
+    animation: none;
+  }
+}

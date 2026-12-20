@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+figure {
+  padding: 1.25rem;
+  border-radius: 4px;
+  background: var(--mx-black);
+  color: var(--mx-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.head {
+  margin: 0 0 1rem;
+  color: var(--mx-paper);
+  font-weight: 700;
+}
+
+/* Same two columns as the ball bins below. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  container-type: inline-size;
+}
+
+.pair > div {
+  padding-left: 1rem;
+  border-left: 3px solid var(--c);
+}
+
+.pair p {
+  margin: 0;
+}
+
+.who {
+  color: var(--mx-paper);
+  font-weight: 700;
+}
+
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  --size: clamp(3.5rem, 11cqi, 6.5rem);
+  margin-top: 0.25rem;
+  color: var(--c);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* An unseen full-size character holds the line's height and baseline while the number grows. */
+.value::before {
+  content: '\200b';
+  width: 0;
+  margin-right: -0.6rem;
+  font-size: var(--size);
+}
+
+.value b {
+  font-size: calc(var(--size) * var(--fit, 1));
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.value span {
+  font-size: clamp(1rem, 2.6cqi, 1.5rem);
+}
+
+/* The headline number, as a solid lime tag. */
+.value em {
+  align-self: center;
+  margin-left: auto;
+  padding: 0.35rem 0.6rem;
+  border-radius: 2px;
+  background: var(--c);
+  color: var(--mx-black);
+  font-size: clamp(0.875rem, 2.2cqi, 1.25rem);
+  font-style: normal;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 1.6;
+}
+
+/* The tag punches in once the number lands. */
+:host(.done) .value em {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.15s,
+    scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@media (max-width: 40rem) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+
+  .value em {
+    margin-left: 0;
+  }
+}
+
+.me {
+  --c: var(--mx-blue);
+}
+
+.renovate {
+  --c: var(--mx-lime);
+}
+
+figcaption {
+  margin-top: 1.25rem;
+  text-align: left;
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}

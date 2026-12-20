@@ -1,0 +1,13 @@
+/* This post's charts share one loud palette: flat colour on near black.
+   Flow chart: lime is merged, red is stopped.
+   Data charts: lime, the title's colour, is what Renovate merged. Blue is what I merged. */
+:host {
+  --mx-black: #0c0d0f;
+  --mx-line: #34373d;
+  --mx-paper: #f2f2ec;
+  --mx-muted: #9a9da3;
+  --mx-lime: #c8ff2e;
+  --mx-red: #ff3b4a;
+  --mx-blue: #6b7bff;
+  display: block;
+}

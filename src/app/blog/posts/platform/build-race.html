@@ -1,0 +1,31 @@
+@if (build(); as b) {
+  <p class="head">
+    <strong>Request to ready</strong> for a sandbox app with real data:
+    <strong>{{ b.total }} s</strong>
+  </p>
+
+  <div class="chart" role="img" [attr.aria-label]="summary()" [class.go]="go()">
+    @for (step of b.steps; track step.name) {
+      <div class="step" [class]="step.where" [style.--s]="step.seconds">
+        <span class="name">{{ step.name }}</span>
+        <span class="lane"><i [style.width.%]="step.width"></i></span>
+        <span class="time">{{ step.label }}</span>
+      </div>
+    }
+    <div class="step axis">
+      <span></span>
+      <span class="ticks">
+        @for (tick of b.ticks; track tick) {
+          <span>{{ tick }}s</span>
+        }
+      </span>
+      <span></span>
+    </div>
+  </div>
+
+  <p class="key">
+    @for (place of places(); track place.where) {
+      <span [class]="place.where">{{ place.label }}</span>
+    }
+  </p>
+}

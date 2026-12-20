@@ -2,16 +2,8 @@
   <div class="inner">
     <div class="section-header" appReveal>
       <h1 id="platform-title" class="section-heading">
-        <a
-          href="https://blog.mattjarrett.dev/platform/"
-          target="_blank"
-          rel="noopener noreferrer"
-          (mouseenter)="mark.replay()"
-          ><app-launchpad-mark #mark aria-hidden="true" />My Internal Developer Platform<span
-            aria-hidden="true"
-          >
-            ↗</span
-          ></a
+        <a routerLink="/platform" (mouseenter)="mark.replay()"
+          ><app-launchpad-mark #mark aria-hidden="true" />My Internal Developer Platform</a
         >
       </h1>
       <p class="subline">

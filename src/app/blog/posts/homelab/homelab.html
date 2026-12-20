@@ -1,0 +1,347 @@
+<app-post-shell slug="homelab">
+  <p>
+    $1,500 in hardware. A weekend or two of tinkering. All to avoid $7 a month in AWS costs for a
+    WordPress site I keep for a photo side hustle.
+  </p>
+  <p>And I would do it again without hesitation.</p>
+  <p>
+    This is the story of what happens when a software engineer decides to stop renting
+    infrastructure and start understanding it. You're reading this on that rack right now.
+  </p>
+  <h3 id="how-it-escalated-%E2%80%94-this-could-have-been-a-5-vps">
+    How It Escalated — This Could Have Been a $5 VPS
+  </h3>
+  <p>
+    Here's the thing — the computers were never the expensive part. The Raspberry Pis, storage, and
+    networking got me most of the way there. The real damage came from a series of perfectly
+    reasonable decisions that compounded aggressively:
+  </p>
+  <ul>
+    <li>"Well, if I'm doing this, I might as well rack mount it."</li>
+    <li>"If it's racked, it should have proper airflow."</li>
+    <li>"If it has airflow, it should have clean cable management."</li>
+    <li>
+      "If I'm doing all that… I'm not squinting at a terminal over my morning coffee like some kind
+      of animal."
+    </li>
+  </ul>
+  <p>
+    At some point I stopped building a cluster and started building a tiny, emotionally satisfying
+    data center. The LCD panel was the moment I knew I was in too deep. It's only a Grafana kiosk
+    dashboard cycling through cluster vitals, but it makes me smile.
+  </p>
+  <p>
+    <em
+      >Edit: Cluster updated over time, current details
+      <a href="https://github.com/cujarrett/homelab">here</a>.</em
+    >
+  </p>
+  <table class="costs">
+    <thead>
+      <tr>
+        <th>Category</th>
+        <th>What</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Compute</td>
+        <td>4× Raspberry Pi 5 (8GB)</td>
+        <td>$500.00</td>
+      </tr>
+      <tr>
+        <td>Storage</td>
+        <td>4× 256GB NVMe SSD + HAT</td>
+        <td>$490.08</td>
+      </tr>
+      <tr>
+        <td>Rack</td>
+        <td>Case, mount, LCD display</td>
+        <td>$220.57</td>
+      </tr>
+      <tr>
+        <td>Networking</td>
+        <td>PoE switch, PDU, power adapter</td>
+        <td>$135.82</td>
+      </tr>
+      <tr>
+        <td>Cooling</td>
+        <td>Fans + controller</td>
+        <td>$56.59</td>
+      </tr>
+      <tr>
+        <td>Misc</td>
+        <td>Cables</td>
+        <td>~$120.00</td>
+      </tr>
+    </tbody>
+  </table>
+  <figure>
+    <img
+      ngSrc="/posts/homelab/build.jpg"
+      width="2000"
+      height="1500"
+      alt="The empty rack on a coffee table, with a Raspberry Pi, its box, screwdrivers and loose parts spread over a laptop in front of it."
+    />
+  </figure>
+  <h3 id="why-k3s">Why k3s?</h3>
+  <p>
+    I didn't need Kubernetes. No one does. But Kubernetes is not really about need. It's about
+    curiosity. And occasionally suffering.
+  </p>
+  <p>
+    <strong>k3s</strong> is a CNCF-certified, lightweight Kubernetes distribution that strips out
+    legacy drivers, cloud provider integrations, and alpha features — replacing etcd with SQLite by
+    default and packaging the whole control plane as a single binary under 100MB.
+  </p>
+  <p>
+    It feels like Kubernetes because it <em>is</em> Kubernetes. <code>kubectl</code>,
+    <code>helm</code>, <code>CRDs</code> — all of it works exactly the same. The difference is it
+    doesn't fight a Pi for RAM.
+  </p>
+  <p>The cluster topology:</p>
+  <pre><code>{{ topology }}</code></pre>
+  <h3 id="the-stack-high-availability-unless-someone-unplugs-it">
+    The Stack (High Availability, Unless Someone Unplugs It)
+  </h3>
+  <p>
+    I built the cluster to learn. Not to follow a tutorial, but to actually run the tools — break
+    them, fix them, understand why they exist. The goal was a production-like environment where the
+    mistakes were mine to make and the consequences were just a reboot away. Here's what that stack
+    ended up looking like:
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Layer</th>
+        <th>Technology</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Cluster</td>
+        <td>k3s on 4× Raspberry Pi 5</td>
+      </tr>
+      <tr>
+        <td>Storage</td>
+        <td>Longhorn (replicated block storage)</td>
+      </tr>
+      <tr>
+        <td>Ingress + TLS</td>
+        <td>Traefik + cert-manager</td>
+      </tr>
+      <tr>
+        <td>GitOps</td>
+        <td>Argo CD</td>
+      </tr>
+      <tr>
+        <td>Platform API</td>
+        <td>Crossplane</td>
+      </tr>
+      <tr>
+        <td>Observability</td>
+        <td>Prometheus + Grafana + Alertmanager + Loki</td>
+      </tr>
+      <tr>
+        <td>DNS</td>
+        <td>AdGuard Home</td>
+      </tr>
+      <tr>
+        <td>Remote Access</td>
+        <td>Tailscale</td>
+      </tr>
+      <tr>
+        <td>Public Ingress</td>
+        <td>Cloudflare Tunnel</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 id="storage-longhorn">Storage: Longhorn</h3>
+  <figure class="wide">
+    <img
+      ngSrc="/posts/homelab/longhorn.png"
+      width="2000"
+      height="1299"
+      alt="The Longhorn dashboard showing 9 healthy volumes, 571 Gi of storage that can be scheduled, and 4 nodes."
+    />
+  </figure>
+  <p>
+    k3s ships with <code>local-path</code> storage out of the box. Simple, works immediately, no
+    configuration required. Data lives on the node's local disk. Great for demos. Terrible for
+    anything real, because if that node reboots — hardware glitch, kernel panic, you tripped on a
+    power cable — your data is gone.
+  </p>
+  <p>
+    <strong><a href="https://longhorn.io/">Longhorn</a></strong> is the fix. It's a distributed
+    block storage system that replicates every volume across three nodes. Lose a node and Longhorn
+    quietly rebuilds the replica somewhere else. You don't lose data. You don't even notice. It has
+    a UI that shows every replica's location in real time, which feels excessive until you're
+    watching a node go down and Longhorn just handles it.
+  </p>
+  <p>
+    Don't skip storage. It's the difference between a demo and something you can actually rely on.
+  </p>
+  <h3 id="gitops-argo-cd">GitOps: Argo CD</h3>
+  <figure class="wide">
+    <img
+      ngSrc="/posts/homelab/argocd.png"
+      width="2000"
+      height="1299"
+      alt="Argo CD showing the k3s-lab application as healthy and synced, with each ingress linked to its service and pod."
+    />
+  </figure>
+  <p>
+    Everything in the cluster is managed by
+    <strong><a href="https://argoproj.github.io/cd/">Argo CD</a></strong
+    >, which watches a GitHub repo and applies changes automatically. That means there's no manual
+    <code>kubectl apply</code> in production — you commit, you push, and within seconds the cluster
+    reconciles.
+  </p>
+  <p>
+    The practical effect: if I accidentally <code>kubectl delete</code> something in anger, Argo CD
+    brings it back. The cluster is entirely described in git. No hotfixing YAML directly on the
+    cluster, no forgetting what you changed, no lying to yourself in <code>kubectl get pods</code>.
+  </p>
+  <p>
+    Once you've operated this way, running <code>kubectl apply</code> by hand feels irresponsible.
+  </p>
+  <h3 id="ingress-tls-traefik-cert-manager">Ingress + TLS: Traefik + cert-manager</h3>
+  <p>
+    k3s ships <a href="https://github.com/traefik/traefik">Traefik</a> by default, so I leaned into
+    it. All internal services get a <code>*.local.lab</code> subdomain —
+    <code>grafana.local.lab</code>, <code>argocd.local.lab</code>, <code>longhorn.local.lab</code> —
+    resolved by <strong>AdGuard Home</strong> running in the cluster with a wildcard DNS record
+    pointing at <code>ctrl-1</code>.
+  </p>
+  <p>
+    <strong><a href="https://cert-manager.io/">cert-manager</a></strong> handles TLS. Internal
+    services get certs from a local CA I trust on my devices. WordPress uses the same local CA
+    internally — Cloudflare terminates public TLS at its edge, so the cluster never needs a real
+    cert for the public domain.
+  </p>
+  <p>
+    The result: every service in the cluster has HTTPS, and my browser never complains about
+    certificates.
+  </p>
+  <h3 id="public-access-cloudflare-tunnel">Public Access: Cloudflare Tunnel</h3>
+  <p>
+    Running a public website from a homelab traditionally means opening firewall ports. That's a
+    security nightmare.
+  </p>
+  <p>
+    <strong>Cloudflare Tunnel</strong> solves this cleanly. A <code>cloudflared</code> pod runs in
+    the cluster, maintains an outbound connection to Cloudflare's edge, and Cloudflare terminates
+    public traffic and forwards it in. Zero open ports. Zero exposed IP. The cluster is invisible to
+    the internet except for what I explicitly publish.
+  </p>
+  <app-request-path />
+  <p>
+    This is how <a href="https://mattjarrett.com">my WordPress site</a> runs publicly at "zero cost"
+    with a real domain.
+  </p>
+  <h3 id="platform-api-crossplane">Platform API: Crossplane</h3>
+  <p>This is the part most homelab builds skip, and it's the part I'm most excited about.</p>
+  <p>
+    <strong><a href="https://www.crossplane.io/">Crossplane</a></strong> turns Kubernetes into an
+    infrastructure control plane. You define <strong>XRDs</strong> (the schema for your platform
+    API) and <strong>Compositions</strong> (the implementation). Then you create a composite
+    resource — just like any other Kubernetes manifest — and Crossplane provisions everything behind
+    it.
+  </p>
+  <p>
+    In practice, this means <a href="https://mattjarrett.com">https://mattjarrett.com</a> is just a
+    YAML file:
+  </p>
+  <app-yaml-code [code]="wordpress" />
+  <p>
+    Crossplane sees that and creates the MariaDB StatefulSet, WordPress Deployment, PVCs, Services,
+    and Ingress automatically. The "user" (me) doesn't interact with any of those primitives
+    directly. I don't deploy systems anymore. I request capabilities.
+  </p>
+  <p>
+    And once you start thinking that way, everything starts to look like an API problem. I'm new to
+    Crossplane, but that shift in perspective already feels like the most valuable thing this stack
+    taught me.
+  </p>
+  <p>
+    Crossplane has <a href="https://marketplace.upbound.io/providers">providers</a> for AWS, GCP,
+    Azure, GitHub, Helm — the same pattern works whether you're provisioning an RDS instance or a
+    WordPress site. The composition that provisions a database on-cluster today could provision an
+    RDS instance tomorrow by swapping the implementation. The interface your platform exposes stays
+    the same; what runs underneath is just configuration.
+  </p>
+  <h3 id="observability-prometheus-grafana-loki">Observability: Prometheus + Grafana + Loki</h3>
+  <figure class="wide">
+    <img
+      ngSrc="/posts/homelab/grafana.png"
+      width="2000"
+      height="1299"
+      alt="A Grafana dashboard with 4 nodes ready, 76 pods running, a temperature for each node, and charts of CPU, memory, disk and network use."
+    />
+  </figure>
+  <p>
+    The monitoring stack is <code>kube-prometheus-stack</code> (<a href="https://prometheus.io/"
+      >Prometheus</a
+    >, <a href="https://grafana.com/">Grafana</a>, Alertmanager bundled) plus Loki for log
+    aggregation and Promtail as the log collector.
+  </p>
+  <p>
+    Prometheus scrapes metrics from every workload. Loki collects logs from every pod via a Promtail
+    DaemonSet on each node. Grafana is the single pane of glass for both — the same UI, the same
+    time range picker, metrics and logs side by side.
+  </p>
+  <p>
+    Storage is retained for 30 days — matching the Prometheus retention — and everything is backed
+    by Longhorn PVCs.
+  </p>
+  <p>
+    The LCD on the rack front is a Grafana kiosk dashboard cycling through cluster vitals. Entirely
+    unnecessary. Completely worth it.
+  </p>
+  <hr />
+  <h3 id="what-i-actually-learned">What I Actually Learned</h3>
+  <p>
+    A post like this makes it sound linear and deliberate. It wasn't. Here's what I actually took
+    away:
+  </p>
+  <p>
+    <strong>Storage is not optional.</strong> The first time a node rebooted and took a database
+    with it, I understood why distributed storage exists.
+  </p>
+  <p>
+    <strong>GitOps is a forcing function for discipline.</strong> After a few Argo CD reconciliation
+    surprises, you commit everything. Every time.
+  </p>
+  <p>
+    <strong>Separation of concerns scales even at small size.</strong> Loki and Prometheus are
+    separate Applications. This sounds like overhead until Loki needs upgrading and Prometheus
+    doesn't.
+  </p>
+  <p>
+    <strong>The API is the product, not the containers.</strong> Kubernetes isn't a deployment tool.
+    It's a framework for building internal APIs that happen to provision infrastructure as a side
+    effect.
+  </p>
+  <p>
+    <strong>The cloud isn't expensive. Ignorance is.</strong> Most of what you pay for on public
+    cloud is not wanting to think about servers. Running into the real constraints teaches you
+    exactly what that abstraction is worth.
+  </p>
+  <p>
+    It cost $1,500 to avoid a $7 monthly bill. But what I actually bought was understanding. And a
+    small rack that makes me happy every time I walk past it.
+  </p>
+  <p>
+    The entire configuration lives in <a href="https://github.com/cujarrett/homelab">GitHub</a> if
+    you want to build something similar.
+  </p>
+  <figure class="wide">
+    <img
+      ngSrc="/posts/homelab/rack.jpg"
+      width="2000"
+      height="1334"
+      alt="The finished rack on a shelf lit in blue: a small screen showing Grafana on top, a network switch below it, and four Raspberry Pis cabled to the switch."
+    />
+  </figure>
+</app-post-shell>

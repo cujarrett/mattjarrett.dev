@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
 import { AutomergeStats, ClusterStats, PlatformStats, Stats } from './stats'
 import { Cluster } from './cluster/cluster'
 import { Platform } from './platform/platform'
-import { Automerge } from './automerge/automerge'
 import { Homelab } from './homelab'
 
 const cluster: ClusterStats = {
@@ -71,7 +71,7 @@ const fakeStats = {
 async function mount<T>(component: new () => T) {
   await TestBed.configureTestingModule({
     imports: [component],
-    providers: [{ provide: Stats, useValue: fakeStats }],
+    providers: [provideRouter([]), { provide: Stats, useValue: fakeStats }],
   }).compileComponents()
   const fixture = TestBed.createComponent(component)
   fixture.detectChanges()
@@ -165,15 +165,5 @@ describe('Platform', () => {
     expect(parseFloat((step.querySelector('.bar') as HTMLElement).style.width)).toBeCloseTo(
       (41 / 44) * 100,
     )
-  })
-})
-
-describe('Automerge', () => {
-  it('shows the automatic total and one column per week', async () => {
-    const el = await render(Automerge)
-    expect(el.querySelector('.big b')?.textContent).toBe('311')
-    expect(el.textContent).toContain('merged by hand since automerge went on')
-    expect(el.querySelectorAll('.week').length).toBe(2)
-    expect(el.querySelector('.live')?.getAttribute('style')).toContain('left: 50%')
   })
 })

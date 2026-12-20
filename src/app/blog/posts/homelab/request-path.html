@@ -1,0 +1,18 @@
+<div
+  class="path"
+  [class.go]="playing()"
+  role="img"
+  aria-label="A request goes from a browser to Cloudflare's edge, down the tunnel that the cloudflared pod opened from inside the cluster, then to Traefik and on to the WordPress pod. The cluster has no open ports."
+>
+  <div class="rack">In the cluster, zero open ports</div>
+  @for (hop of hops; track hop.name; let i = $index) {
+    @if (i > 0) {
+      <i class="link" [class.in]="i > 2" [style.--i]="i * 2 - 1"></i>
+    }
+    <div class="hop" [class.in]="i > 1" [style.--i]="i * 2">
+      <b>{{ hop.name }}</b
+      ><span>{{ hop.note }}</span>
+    </div>
+  }
+</div>
+<button type="button" (click)="send()">Send a request</button>

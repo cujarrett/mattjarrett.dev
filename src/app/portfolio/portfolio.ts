@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { NgOptimizedImage } from '@angular/common'
+import { RouterLink } from '@angular/router'
+import { featureImage, posts } from '../blog/posts'
 import { Reveal } from '../shared/reveal'
 
 function shuffle<T>(array: T[]): T[] {
@@ -11,30 +13,25 @@ function shuffle<T>(array: T[]): T[] {
   return arr
 }
 
-// These two look alike, so they never touch. The grid is 1, 2 or 3 wide.
-// Cards 1, 2 or 3 apart share a side in one of those, so 4 apart is the closest that never does.
-const KEEP_APART = ['Launchpad', 'temporal-controller']
-
-export function apart(projects: { title: string }[]): boolean {
-  const [i, j] = KEEP_APART.map((title) => projects.findIndex((p) => p.title === title))
-  return Math.abs(i - j) >= 4
-}
-
-function shuffleApart<T extends { title: string }>(array: T[]): T[] {
-  let arr = shuffle(array)
-  while (!apart(arr)) arr = shuffle(array)
-  return arr
+interface Project {
+  title: string
+  description: string
+  url: string
+  img: string
 }
 
 @Component({
   selector: 'app-portfolio',
-  imports: [NgOptimizedImage, Reveal],
+  imports: [NgOptimizedImage, Reveal, RouterLink],
   templateUrl: './portfolio.html',
   styleUrl: './portfolio.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Portfolio {
-  protected readonly projects = shuffleApart([
+  protected readonly featureImage = featureImage
+  // Newest first. Each tile is drawn from the post's feature image and title.
+  protected readonly posts = posts
+  protected readonly projects = shuffle<Project>([
     {
       title: 'js-pollock',
       description: 'Can computers make art? My daughter asked, so we found out',
@@ -54,12 +51,6 @@ export class Portfolio {
       img: 'portfolio/es6-in-six-hours.png',
     },
     {
-      title: 'markdown-tables',
-      description: 'Helping the world move Excel table data into Markdown tables',
-      url: 'https://github.com/cujarrett/markdown-tables',
-      img: 'portfolio/markdown-tables.png',
-    },
-    {
       title: 'my-vinyl',
       description: 'Discogs vinyl collection search, defaults to my collection',
       url: 'https://myvinyl.mattjarrett.dev',
@@ -72,12 +63,6 @@ export class Portfolio {
       img: 'portfolio/gotemplate-yaml.png',
     },
     {
-      title: "I Pub Sub'd my Sump Pump",
-      description: 'Power of platform engineering',
-      url: 'https://blog.mattjarrett.dev/i-pub-subd-my-sump-pump/',
-      img: 'portfolio/pub-sub-sump-pump.png',
-    },
-    {
       title: 'Launchpad',
       description: 'You declare what you want. The platform puts it in the air.',
       url: 'https://launchpad.mattjarrett.dev/',
@@ -88,12 +73,6 @@ export class Portfolio {
       description: 'A live map of everyone trying to break into my homelab',
       url: 'https://jerks.mattjarrett.dev',
       img: 'portfolio/jerks.png',
-    },
-    {
-      title: 'temporal-controller',
-      description: 'Temporal namespaces as Kubernetes resources',
-      url: 'https://github.com/cujarrett/temporal-controller',
-      img: 'portfolio/temporal-controller.png',
     },
   ])
 }

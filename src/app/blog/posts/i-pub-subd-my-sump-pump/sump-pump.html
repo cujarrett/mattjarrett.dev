@@ -1,0 +1,137 @@
+<app-post-shell slug="i-pub-subd-my-sump-pump">
+  <p>
+    This started by building <a routerLink="/homelab">my bookshelf Kubernetes cluster</a> - the
+    perfect sandbox to learn platform engineering. That post ended with infrastructure setup. This
+    one is about what I'm building on top.
+  </p>
+  <p>
+    <a href="https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/"
+      >Kubernetes Custom Resources</a
+    >
+    let you define custom resource types for the things your apps depend on. Tools like
+    <a href="https://crossplane.io">Crossplane</a> wire those types to real infrastructure — you
+    declare what you want, a composition handles the rest. Add in service binding and you can pre
+    plumb connections to things like cache or a database so engineers can get to solving business
+    problems or <a href="https://myvinyl.mattjarrett.dev">building fun ideas</a> faster.
+  </p>
+  <p>
+    I'd built types for services, object storage, and cache. Next was a pub/sub event bus. I needed
+    something real to publish events. My basement has a sump pump 👀.
+  </p>
+  <figure class="wide">
+    <img
+      ngSrc="/posts/i-pub-subd-my-sump-pump/office.jpg"
+      alt="Three photos of a home office: a black dog lying on a patterned rug, a record player on a wooden cabinet under shelves of album covers, and a leafy plant in a speckled pot."
+      width="2000"
+      height="1000"
+    />
+  </figure>
+  <hr />
+  <h3 id="how-it-works">How It Works</h3>
+  <p>
+    A $10
+    <a href="https://www.shelly.com/en-us/products/shop/shelly-pm-mini-gen3">Shelly PM Mini Gen3</a>
+    sits inline within the outlet the sump pump plugs into. It fires a webhook on power change — 0W
+    at idle, ~700W when the pump kicks on.
+  </p>
+  <p>
+    Three custom resource types do the work: <code>Api</code> declares a service and plumbs its
+    connections, <code>Topic</code> declares a durable event stream,
+    <code>Subscription</code> attaches a consumer to it.
+  </p>
+  <p>
+    <strong>sump-pump-bridge</strong> is an <code>Api</code>. It receives the webhook, detects the
+    state transition (idle → running, running → idle), and publishes to an <code>Topic</code>.
+  </p>
+  <p>
+    <strong>sump-pump-consumer</strong> is also an <code>Api</code>. It reads from an
+    <code>Subscription</code> and exposes Prometheus metrics: runs per hour, total runs, last run
+    duration. Prometheus scrapes it. Grafana visualizes it.
+  </p>
+  <p>Physical pump → events → durable stream → metrics → dashboard.</p>
+  <app-pump-run class="wide" />
+  <hr />
+  <h3 id="the-manifests">The Manifests</h3>
+  <p>An <code>Api</code> declares a service and wires it to the platform:</p>
+  <app-yaml-code [code]="api" />
+  <div class="side">
+    <div>
+      <p>An <code>Topic</code> declares the stream:</p>
+      <app-yaml-code [code]="topic" />
+    </div>
+    <div>
+      <p>An <code>Subscription</code> wires a durable consumer to it:</p>
+      <app-yaml-code [code]="subscription" />
+    </div>
+  </div>
+  <p>The sump pump integration is four manifests and a commit.</p>
+  <hr />
+  <h3 id="up-and-running">Up and Running</h3>
+  <p>
+    Pushed up, Argocd and Kubernetes worked the magic, and... the data made us realize we didn't
+    have a check valve on our sump pump system.
+  </p>
+  <p>
+    Unplanned side quest with dad ❤️. We went to the hardware store, cut the discharge pipe, added
+    the valve.
+  </p>
+  <figure class="wide">
+    <img
+      ngSrc="/posts/i-pub-subd-my-sump-pump/check-valve.jpg"
+      alt="Three photos of the sump pump discharge pipe in a basement: the plain pipe, my dad cutting it with a saw, and the pipe with a check valve fitted."
+      width="2000"
+      height="500"
+    />
+  </figure>
+  <h3 id="todo">TODO</h3>
+  <p>The plumbing works. Most of the hardening doesn't exist yet.</p>
+  <p>
+    <strong>Webhook auth.</strong> sump-pump-bridge accepts any POST. The Shelly shares the
+    cluster's VLAN, so anything on that network can post a fake reading.
+  </p>
+  <p>
+    <strong>Per-workload credentials.</strong> Only meshed workloads that declare a Topic or
+    Subscription can reach NATS, but once connected they can use any subject. Unmeshed pods can
+    still reach it directly. Api should inject a credential scoped to each workload's subjects.
+  </p>
+  <p>
+    <strong>Subject ownership via Kyverno.</strong> Nothing stops two teams from using the same
+    subject prefix. A Kyverno policy could require a Topic's subjects to match its namespace.
+  </p>
+  <p>
+    <strong>Dead man's switch.</strong> If the bridge crashes, webhooks sent while it's down are
+    lost and nothing alerts. An alert on a stale last_event_timestamp would catch it.
+  </p>
+  <p>
+    <strong>Consumer lag alert.</strong> Unread events drop after maxAge: 720h. Fine for a sump
+    pump, not for anything with consequences.
+  </p>
+  <p>
+    <strong>Replay.</strong> A restarted consumer resumes where it left off. If the Subscription is
+    recreated, deliverPolicy: new skips the history. deliverPolicy: all replays it.
+  </p>
+  <hr />
+  <h3 id="what-i-actually-learned">What I Actually Learned</h3>
+  <p>
+    <strong>The platform pays off fastest for the second workload.</strong> The first time meant
+    writing the composition. The sump pump consumer was just YAML. Cost is front-loaded. Benefit
+    compounds.
+  </p>
+  <p>
+    <strong>Observability finds problems you didn't know to look for.</strong> I built this to learn
+    event streaming. It found a hardware fault that had been quietly running up my electricity bill
+    for years.
+  </p>
+  <p>
+    The configuration is in <a href="https://github.com/cujarrett/homelab">GitHub</a> if you want to
+    wire up your own appliances.
+  </p>
+  <figure class="wide">
+    <img
+      ngSrc="/posts/i-pub-subd-my-sump-pump/dashboard.png"
+      alt="A Grafana dashboard named Sump Pump. The pump is idle at 0 watts, with 18.3 runs per hour and 555 runs in the last 24 hours. Charts show runs per hour between 18 and 24 and power draw near 700 watts."
+      width="2000"
+      height="1138"
+    />
+  </figure>
+</app-post-shell>

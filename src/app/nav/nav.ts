@@ -17,6 +17,7 @@ export class Nav {
     { label: 'About', href: '#about' },
     { label: 'Homelab', href: '#homelab' },
     { label: 'Platform', href: '#platform' },
+    { label: 'Blog', href: '#writing' },
     { label: 'Portfolio', href: '#portfolio' },
   ]
 

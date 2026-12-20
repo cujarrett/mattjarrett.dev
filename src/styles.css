@@ -51,28 +51,24 @@ body {
   -webkit-tap-highlight-color: var(--theme-dark);
 }
 
-a {
+/* The home page's element styles. :where() keeps them off the blog without raising their weight. */
+:where(app-home) a {
   color: #fff;
   text-decoration: none;
   transition: all 0.35s;
   font-family: var(--font-sans);
 }
 
-a:hover,
-a:focus {
+:where(app-home) a:hover,
+:where(app-home) a:focus {
   color: var(--theme-primary);
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+:where(app-home) :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--font-sans);
 }
 
-p {
+:where(app-home) p {
   font-size: 14px;
   line-height: 1.5;
   margin-bottom: 0;
@@ -84,23 +80,23 @@ img {
   display: block;
 }
 
-hr {
+:where(app-home) hr {
   border: none;
   border-top: 3px solid var(--theme-primary);
   max-width: 50px;
   margin: 20px auto;
 }
 
-hr.light {
+:where(app-home) hr.light {
   border-color: white;
 }
 
-hr.dark {
+:where(app-home) hr.dark {
   border-color: #000;
   margin-bottom: 20px;
 }
 
-section {
+:where(app-home) section {
   padding: 100px 0;
 }
 

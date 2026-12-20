@@ -9,6 +9,7 @@ import {
   inject,
   signal,
 } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { isPlatformBrowser } from '@angular/common'
 import { PlatformStats, Stats } from '../stats'
 import { Reveal } from '../../shared/reveal'
@@ -45,7 +46,7 @@ const MAX_SHOWN_SECONDS = 45
 
 @Component({
   selector: 'app-platform',
-  imports: [Reveal, KindIcon, LiveSource, SandboxCta, LaunchpadMark],
+  imports: [Reveal, KindIcon, LiveSource, SandboxCta, LaunchpadMark, RouterLink],
   templateUrl: './platform.html',
   styleUrl: './platform.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

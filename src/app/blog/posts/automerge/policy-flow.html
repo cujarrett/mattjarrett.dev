@@ -1,0 +1,83 @@
+<figure [class.live]="live()">
+  <div class="change" aria-hidden="true">
+    @for (s of [scene()]; track s.kind) {
+      <p class="what">
+        <b>{{ s.kind }}</b>
+        <span class="pkg">{{ s.pkg }}</span>
+        <span class="ver"
+          >{{ s.from }} → {{ s.to[0] }}<em>{{ s.to[1] }}</em
+          >{{ s.to[2] }}</span
+        >
+        @if (s.flag) {
+          <span class="flag">{{ s.flag }}</span>
+        }
+      </p>
+    }
+    <p class="count">0{{ index() + 1 }} / 0{{ count }}</p>
+  </div>
+  <div
+    role="img"
+    aria-label="Flow chart of the automerge policy. A new update waits seven days, unless it is a security fix. A version on hold opens no pull request. A major update or a package on the deny list goes to a human. If CI fails, the pull request stays open. Renovate merges everything else."
+  >
+    @for (view of views(); track view.layout) {
+      <svg
+        [class]="view.layout"
+        [attr.viewBox]="'0 ' + view.top + ' ' + view.width + ' ' + (view.height - view.top)"
+      >
+        @for (line of view.lines; track $index) {
+          <path class="line" [class.dashed]="line.dashed" [attr.d]="line.d" />
+        }
+        <path class="trail" [attr.d]="view.trail" [attr.data-tone]="end() ? tone() : null" />
+        @for (arrow of view.arrows; track arrow.id) {
+          <path
+            class="arrow"
+            d="M-8 -5L0 0L-8 5Z"
+            [class.on]="lit().has(arrow.id)"
+            [attr.transform]="
+              'translate(' + arrow.x + ' ' + arrow.y + ') rotate(' + arrow.turn + ')'
+            "
+          />
+        }
+        @for (box of view.boxes; track box.id) {
+          <g
+            class="node"
+            [class.on]="lit().has(box.id)"
+            [class.hit]="end() === box.id"
+            [attr.data-tone]="box.tone"
+          >
+            <rect
+              [attr.x]="box.left"
+              [attr.y]="box.top"
+              [attr.width]="box.w"
+              [attr.height]="box.h"
+              [attr.rx]="box.rx"
+            />
+            @for (line of box.lines; track $index) {
+              <text [attr.x]="box.x" [attr.y]="box.y + ($index - (box.lines.length - 1) / 2) * 20">
+                {{ line }}
+              </text>
+            }
+          </g>
+        }
+        @for (note of view.notes; track $index) {
+          <text
+            class="note"
+            [class.on]="note.stop && lit().has(note.stop)"
+            [attr.transform]="'translate(' + note.x + ' ' + note.y + ') rotate(' + note.turn + ')'"
+          >
+            {{ note.text }}
+          </text>
+        }
+        <g class="tag">
+          <rect [attr.x]="-tagWidth() / 2" y="-13" [attr.width]="tagWidth()" height="26" rx="2" />
+          <path d="M-6 12L0 20L6 12Z" />
+          <text>{{ scene().kind }}</text>
+        </g>
+      </svg>
+    }
+  </div>
+  <figcaption>
+    <b [attr.data-tone]="end() ? tone() : null">{{ verdict() }}</b>
+    {{ summary() }}
+  </figcaption>
+</figure>

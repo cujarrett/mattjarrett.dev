@@ -11,7 +11,8 @@ Personal portfolio site built with Angular (signals, standalone components, OnPu
 | File | Purpose |
 |------|---------|
 | `Dockerfile` | Multi-stage build: Angular CLI, then the `base-nginx` image |
-| `src/app/` | Angular components (hero, about, portfolio, homelab, contact, nav) |
+| `src/app/home/` | The home page: hero, about, homelab, blog, portfolio, contact and nav |
+| `src/app/blog/` | Blog posts, each served at `/<slug>`. One folder per post under `posts/`, listed in `posts.ts` |
 | `proxy.live.json`, `proxy.local.json` | Dev-server proxies for `/api/stats/`. `npm start` uses the live one, `npm run start:local` the local one |
 
 ## Rules

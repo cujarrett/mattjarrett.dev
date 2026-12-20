@@ -1,0 +1,18 @@
+<figure [class]="state()">
+  <p class="head">{{ title() }}</p>
+  <div class="bins">
+    @for (bin of bins(); track bin.label) {
+      <div class="bin">
+        <canvas aria-hidden="true"></canvas>
+        <p class="name">{{ bin.label }}</p>
+        <p class="counts">
+          @for (g of bin.groups; track g.who) {
+            <span [class]="g.who"
+              ><b>{{ g.count | number }}</b> {{ g.label }}</span
+            >
+          }
+        </p>
+      </div>
+    }
+  </div>
+</figure>

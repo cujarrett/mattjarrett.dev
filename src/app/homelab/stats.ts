@@ -50,6 +50,9 @@ export interface AutomergeStats {
   byHand: number
   updated: string
   days: { date: string; automatic: number; byHand: number }[]
+  // One row per pull request: when it merged, seconds it was open, and 1 when automatic.
+  // An older homelab-stats leaves it out.
+  merges?: [mergedAt: number, seconds: number, auto: number][]
 }
 
 // The numbers and when the API read them from their source, in milliseconds.

@@ -1,0 +1,24 @@
+<div class="progress" aria-hidden="true"></div>
+<article>
+  <header>
+    <p class="meta">
+      <time [attr.datetime]="post().date">{{ post().date | date: 'longDate' : 'UTC' }}</time>
+      @if (minutes(); as m) {
+        · {{ m }} min read
+      }
+    </p>
+    <h1 [style.color]="post().theme" [style.--chars]="post().title.length">
+      <span #title>{{ post().title }}</span>
+    </h1>
+    <img [ngSrc]="image()" [alt]="post().imageAlt" width="2000" height="1125" priority />
+  </header>
+  <div class="prose" #prose><ng-content /></div>
+</article>
+<nav aria-label="More posts">
+  @if (newer(); as post) {
+    <a class="newer" [routerLink]="['/', post.slug]"><span>Newer</span>{{ post.title }}</a>
+  }
+  @if (older(); as post) {
+    <a class="older" [routerLink]="['/', post.slug]"><span>Older</span>{{ post.title }}</a>
+  }
+</nav>

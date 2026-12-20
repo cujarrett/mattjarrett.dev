@@ -1,71 +1,57 @@
 import { TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
+import { RouterTestingHarness } from '@angular/router/testing'
 import { IMAGE_LOADER, ImageLoaderConfig } from '@angular/common'
-import { App } from './app'
+import { routes } from './app.routes'
+import { posts } from './blog/posts'
 import { Stats } from './homelab/stats'
 
-// The homelab sections fetch live numbers after render. Never answering keeps
-// these tests off the network.
+// Pages fetch live numbers after render. Never answering keeps tests off the network.
 const pending = () => new Promise<never>(() => undefined)
 const offlineStats = { cluster: pending, platform: pending, automerge: pending }
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
+describe('routes', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       providers: [
-        provideRouter([]),
+        provideRouter(routes),
         { provide: IMAGE_LOADER, useValue: (config: ImageLoaderConfig) => config.src },
         { provide: Stats, useValue: offlineStats },
       ],
-    }).compileComponents()
+    })
   })
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(App)
-    expect(fixture.componentInstance).toBeTruthy()
+  it('serves the home page at /', async () => {
+    const harness = await RouterTestingHarness.create('/')
+    expect(harness.routeNativeElement!.querySelector('app-hero')).toBeTruthy()
   })
 
-  it('should render the nav', () => {
-    const fixture = TestBed.createComponent(App)
-    fixture.detectChanges()
-    expect(fixture.nativeElement.querySelector('app-nav')).toBeTruthy()
+  it('gives every post a tile on the home page', async () => {
+    const harness = await RouterTestingHarness.create('/')
+    const titles = [...harness.routeNativeElement!.querySelectorAll('.post-title')].map(
+      (t) => t.textContent,
+    )
+    expect(titles.sort()).toEqual(posts.map((post) => post.title).sort())
   })
 
-  it('should render the hero', () => {
-    const fixture = TestBed.createComponent(App)
-    fixture.detectChanges()
-    expect(fixture.nativeElement.querySelector('app-hero')).toBeTruthy()
+  it('serves the home page at /writing too, for the old blog front page', async () => {
+    const harness = await RouterTestingHarness.create('/writing')
+    expect(harness.routeNativeElement!.querySelector('#writing')).toBeTruthy()
   })
 
-  it('should render the about section', () => {
-    const fixture = TestBed.createComponent(App)
-    fixture.detectChanges()
-    expect(fixture.nativeElement.querySelector('app-about')).toBeTruthy()
+  it('lists posts newest first', () => {
+    expect(posts.map((post) => post.date)).toEqual(
+      posts
+        .map((post) => post.date)
+        .sort()
+        .reverse(),
+    )
   })
 
-  it('should render the portfolio', () => {
-    const fixture = TestBed.createComponent(App)
-    fixture.detectChanges()
-    expect(fixture.nativeElement.querySelector('app-portfolio')).toBeTruthy()
-  })
-
-  it('should render the homelab section', () => {
-    const fixture = TestBed.createComponent(App)
-    fixture.detectChanges()
-    expect(fixture.nativeElement.querySelector('app-homelab')).toBeTruthy()
-  })
-
-  it('should render the platform and automerge sections', () => {
-    const fixture = TestBed.createComponent(App)
-    fixture.detectChanges()
-    expect(fixture.nativeElement.querySelector('app-platform')).toBeTruthy()
-    expect(fixture.nativeElement.querySelector('app-automerge')).toBeTruthy()
-  })
-
-  it('should render the contact section', () => {
-    const fixture = TestBed.createComponent(App)
-    fixture.detectChanges()
-    expect(fixture.nativeElement.querySelector('app-contact')).toBeTruthy()
-  })
+  for (const post of posts) {
+    it(`renders /${post.slug}`, async () => {
+      const harness = await RouterTestingHarness.create(`/${post.slug}`)
+      expect(harness.routeNativeElement!.querySelector('h1')?.textContent?.trim()).toBe(post.title)
+    })
+  }
 })

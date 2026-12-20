@@ -1,0 +1,247 @@
+<app-post-shell slug="platform">
+  <p><em>The screws for the Raspberry Pi heatsinks are tiny.</em></p>
+  <p>
+    I noticed this while sitting at my coffee table assembling four Raspberry Pi 5s and wondering
+    whether I was about to waste a bunch of money.
+  </p>
+  <p>
+    I knew AWS. I knew Kubernetes. What I didn't understand was platform engineering. Not the
+    buzzword. The actual thing companies like Spotify, Netflix, and American Express invest entire
+    teams into building.
+  </p>
+  <p>
+    I didn't understand why. So I built a
+    <a routerLink="/homelab">bookshelf Kubernetes cluster</a> and started learning. Two months
+    later, a stranger can provision an API with cache, a database, and a frontend onto that cluster
+    from their browser. This is how, and an invite to go play with it.
+  </p>
+  <figure>
+    <img
+      ngSrc="/posts/platform/home-1.jpg"
+      alt="Three photos from home: a black dog lying in the sun by a leather couch, record sleeves on wall shelves above a turntable, and a pink hoya flower."
+      width="2000"
+      height="1000"
+    />
+  </figure>
+  <hr />
+  <h2 id="starting-with-kubernetes">Starting With Kubernetes</h2>
+  <p>My cluster itself isn't particularly special. Four Raspberry Pi 5s running k3s.</p>
+  <p>
+    Argo CD for GitOps. Longhorn for storage. cert-manager for TLS certificates. Cloudflare Tunnel
+    so services can be reached from the internet without opening ports on my router.<br /><br />The
+    goal wasn't to learn Kubernetes. The goal was to build a sandbox where I could learn platform
+    engineering without accidentally breaking something important. I learn faster when failing is
+    safe.
+  </p>
+  <p>
+    At first, I thought platform engineering was mostly infrastructure. That assumption lasted about
+    a weekend.
+  </p>
+  <hr />
+  <h2 id="kubernetes-gives-you-building-blocks">
+    <strong>Kubernetes Gives You Building Blocks</strong>
+  </h2>
+  <p>
+    Kubernetes ships with powerful primitives: Deployments, Services, Ingresses, ConfigMaps,
+    Secrets. They’re flexible, but they’re still infrastructure concepts.
+  </p>
+  <p>No developer wakes up thinking: <em>I need a Deployment today.</em></p>
+  <p>They think: <em>I need an API. I need a database.</em></p>
+  <p>
+    There’s a gap between what Kubernetes exposes and what developers actually want. Platform
+    engineering exists to close that gap.
+  </p>
+  <hr />
+  <h2 id="enter-crossplane"><strong>Enter Crossplane</strong></h2>
+  <p>
+    Crossplane is one way to implement this idea (there are others in the Kubernetes ecosystem), but
+    I’m using it here because it makes the pattern easy to express.
+  </p>
+  <p>
+    It lets you define higher-level building blocks on top of Kubernetes—composing infrastructure
+    into concepts that match how developers think, rather than how the cluster is built.
+  </p>
+  <p>
+    Instead of exposing raw primitives like Deployments and Services, you expose domain-level
+    resources.
+  </p>
+  <p>
+    For example, one night riding my bike
+    <a href="https://myvinyl.mattjarrett.dev/" rel="noreferrer"
+      >I thought it would be cool to call the Discogs API and display my record collection</a
+    >. Instead of wiring everything up by hand, I just need two yaml files.
+  </p>
+  <div class="side">
+    <app-yaml-code [code]="api" />
+    <app-yaml-code [code]="spa" />
+  </div>
+  <p>
+    Crossplane sees those resources and creates everything behind it. Deployment. Service. Ingress.
+    TLS certificate. Redis. Credential wiring. The app just reads integration connection details
+    under <code>/bindings/cache/</code>.
+  </p>
+  <p>The developer asks for an API. The platform figures out how to build one. Done.</p>
+  <hr />
+  <h2 id="building-a-platform">Building a Platform</h2>
+  <p>Once I understood the pattern, I kept going. I made all the things.</p>
+  <ul>
+    <li>
+      <a href="https://github.com/cujarrett/homelab/tree/main/platform/api" rel="noreferrer">API</a>
+    </li>
+    <li>
+      <a href="https://github.com/cujarrett/homelab/tree/main/platform/spa" rel="noreferrer"
+        >Single Page App</a
+      >
+    </li>
+    <li>
+      <a
+        href="https://github.com/cujarrett/homelab/tree/main/platform/managed-secret"
+        rel="noreferrer"
+        >ManagedSecret</a
+      >
+      (abstracted AWS Secrets Manager)
+    </li>
+    <li>
+      <a href="https://github.com/cujarrett/homelab/tree/main/platform/sql" rel="noreferrer">SQL</a>
+      &amp;
+      <a href="https://github.com/cujarrett/homelab/tree/main/platform/nosql" rel="noreferrer"
+        >NoSQL</a
+      >
+      databases (abstracted RDS &amp; Dynamo)
+    </li>
+    <li>
+      <a
+        href="https://github.com/cujarrett/homelab/tree/main/platform/object-storage"
+        rel="noreferrer"
+        >Object storage</a
+      >
+      (abstracted S3)
+    </li>
+    <li>
+      <a href="https://github.com/cujarrett/homelab/tree/main/platform/cache" rel="noreferrer"
+        >Cache</a
+      >
+      (abstracted Elasticache)
+    </li>
+    <li>
+      <a href="https://github.com/cujarrett/homelab/tree/main/platform/topic" rel="noreferrer"
+        >Topic</a
+      >
+      &amp;
+      <a
+        href="https://github.com/cujarrett/homelab/tree/main/platform/subscription"
+        rel="noreferrer"
+        >Subscription</a
+      >
+    </li>
+    <li>
+      <a href="https://github.com/cujarrett/homelab/tree/main/platform/graph-api" rel="noreferrer"
+        >GraphAPI</a
+      >
+      &amp;
+      <a
+        href="https://github.com/cujarrett/homelab/tree/main/platform/federated-graph"
+        rel="noreferrer"
+        >FederatedGraph</a
+      >
+    </li>
+    <li>
+      <a href="https://github.com/cujarrett/homelab/tree/main/platform/workflow" rel="noreferrer"
+        >Workflow</a
+      >
+      (abstracted Temporal)
+    </li>
+  </ul>
+  <p>
+    <a routerLink="/i-pub-subd-my-sump-pump">Pub Subbing MY Sump Pump</a> became four manifests, a
+    commit, and a Saturday.
+  </p>
+  <p>
+    The platform provisioned the APIs. The platform provisioned the messaging infrastructure. The
+    platform wired everything together. I wrote almost none of the glue. For the first time, I
+    started understanding why companies invest so heavily in internal platforms.
+  </p>
+  <p>
+    Every team solves the same infrastructure problems over and over. A platform solves them once.
+  </p>
+  <hr />
+  <h2 id="the-problem-opportunity">The <s>Problem</s>&ngsp;<strong>Opportunity</strong></h2>
+  <p>
+    The platform worked. There was just one issue. I was the only person who could use it.<br /><br />Everything
+    required YAML. Not just YAML. Correct YAML. You had to know which resource to create. You had to
+    know which parameters mattered. You had to know which fields the platform managed automatically.
+    You had to understand enough about Kubernetes and Crossplane to avoid shooting yourself in the
+    foot (still a work in progress). In theory, it was self-service. In practice, it was YAML.<br /><br />One
+    long weekend hack to build a web app and a backend API to turn my platform’s APIs into something
+    a human can use, admiditly not enterprise grade. At some point I realized I wasn't building
+    infrastructure anymore. I was designing a product.
+  </p>
+  <hr />
+  <h2 id="the-sandbox">The Sandbox</h2>
+  <p>
+    The best way to explain a developer platform is to let someone use one. So I built a public
+    sandbox. No setup. Just open it and start building. Backed by a bookshelf cluster in my office
+    and my AWS account.<br /><br />Come make a temporary workspace and start provisioning real
+    infrastructure. Create an API. A frontend. A cache. A database. Each action is a Git commit.
+    Each commit becomes reality. You watch resources move from <em>Pending</em> to <em>Ready</em> in
+    real time.
+  </p>
+  <app-build-race [stats]="live()" />
+  <h3 id="no-smoke-and-mirrors-no-stubs-go-try-it-now-httpslaunchpadmattjarrettdev">
+    No smoke and mirrors. No stubs. Go try it now:
+    <a href="https://launchpad.mattjarrett.dev" rel="noreferrer"
+      ><strong>https://launchpad.mattjarrett.dev</strong></a
+    >
+  </h3>
+  <figure class="wide gallery">
+    <img
+      ngSrc="/posts/platform/launchpad-add.png"
+      alt="Launchpad's Add a resource form, with API picked and switches to also make a SQL database, a cache and a SPA."
+      width="2000"
+      height="1125"
+    />
+    <img
+      ngSrc="/posts/platform/launchpad-wiring.png"
+      alt="Launchpad showing build progress from You through GitHub, GitOps and Control plane to Services, with the SPA and SQL database Ready and the API still integrating."
+      width="2000"
+      height="1125"
+    />
+    <img
+      ngSrc="/posts/platform/launchpad-api.png"
+      alt="The API's card opened in Launchpad, Ready, showing its image, host, port, size and its cache and SQL database connections."
+      width="2000"
+      height="1125"
+    />
+    <img
+      ngSrc="/posts/platform/sandbox-app.png"
+      alt="The sandbox app that was built, saying Hello from disco-wizard, with PostgreSQL and Redis both Connected and the API's JSON reply."
+      width="2000"
+      height="1125"
+    />
+  </figure>
+  <hr />
+  <h2 id="what-i-actually-learned">What I Actually Learned</h2>
+  <p>
+    I started this project because I wanted to learn platform engineering. Along the way I learned
+    Crossplane, service bindings, and a dozen other things.
+  </p>
+  <p>
+    I knew Kubernetes well enough to use it, but not well enough to see it as raw material. Platform
+    engineering is what shapes it into products. It's the difference between understanding
+    Kubernetes and successfully deploying software without needing to.
+  </p>
+  <p>
+    My journey to learn Platform Engineering started with Raspberry Pis, tiny screws, and a coffee
+    table full of self-doubt. It’s now at the point where a stranger can deploy software onto a
+    bookshelf in my office.
+  </p>
+  <p>I’m starting to understand why companies build platforms.</p>
+  <figure>
+    <img
+      ngSrc="/posts/platform/home-2.jpg"
+      alt="Three photos from home: a French bulldog looking up from the foot of the stairs, a framed photo of two yellow drift cars above a leather couch, and a curly green hoya plant seen from above."
+      width="2000"
+      height="1000"
+    />
+  </figure>
+</app-post-shell>
