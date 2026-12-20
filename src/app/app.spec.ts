@@ -34,9 +34,9 @@ describe('routes', () => {
     expect(titles.sort()).toEqual(posts.map((post) => post.title).sort())
   })
 
-  it('serves the home page at /writing too, for the old blog front page', async () => {
-    const harness = await RouterTestingHarness.create('/writing')
-    expect(harness.routeNativeElement!.querySelector('#writing')).toBeTruthy()
+  it('serves the home page at /blog too, for the old blog front page', async () => {
+    const harness = await RouterTestingHarness.create('/blog')
+    expect(harness.routeNativeElement!.querySelector('#blog')).toBeTruthy()
   })
 
   it('lists posts newest first', () => {

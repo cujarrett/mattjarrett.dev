@@ -12,9 +12,9 @@ export const routes: Routes = [
   },
   // The old blog's front page lands here: the home page, opened at its blog section.
   {
-    path: 'writing',
+    path: 'blog',
     component: Home,
-    data: { section: 'writing' },
+    data: { section: 'blog' },
     title: 'Blog | Matt Jarrett',
   },
   {

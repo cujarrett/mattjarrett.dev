@@ -29,7 +29,7 @@ describe('Nav', () => {
       { label: 'About', href: '#about' },
       { label: 'Homelab', href: '#homelab' },
       { label: 'Platform', href: '#platform' },
-      { label: 'Blog', href: '#writing' },
+      { label: 'Blog', href: '#blog' },
       { label: 'Portfolio', href: '#portfolio' },
     ])
   })
