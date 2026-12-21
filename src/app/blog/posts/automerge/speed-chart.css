@@ -47,7 +47,6 @@ figure {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 0.6rem;
-  --size: clamp(3.5rem, 11cqi, 6.5rem);
   margin-top: 0.25rem;
   color: var(--c);
   font-weight: 700;
@@ -55,18 +54,9 @@ figure {
   line-height: 1;
 }
 
-/* An unseen full-size character holds the line's height and baseline while the number grows. */
-.value::before {
-  content: '\200b';
-  width: 0;
-  margin-right: -0.6rem;
-  font-size: var(--size);
-}
-
 .value b {
-  font-size: calc(var(--size) * var(--fit, 1));
+  font-size: clamp(3.5rem, 11cqi, 6.5rem);
   letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
 }
 
 .value span {
@@ -84,17 +74,6 @@ figure {
   font-size: clamp(0.875rem, 2.2cqi, 1.25rem);
   font-style: normal;
   white-space: nowrap;
-  opacity: 0;
-  scale: 1.6;
-}
-
-/* The tag punches in once the number lands. */
-:host(.done) .value em {
-  opacity: 1;
-  scale: 1;
-  transition:
-    opacity 0.15s,
-    scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 
 @media (max-width: 40rem) {
