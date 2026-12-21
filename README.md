@@ -26,7 +26,7 @@ Each post is an Angular component, so a post can carry a live chart or a diagram
 2. Put the feature image at `public/posts/<slug>/feature.jpg`. Other images for the post go beside it.
 3. Add the post to the top of the list in [src/app/blog/posts.ts](src/app/blog/posts.ts).
 
-Its tile in the homepage blog section, its page at `/<slug>` and its link preview tags all come from that list. The tile is drawn from the feature image and the title, in the post's `theme` colour.
+Its tile in the homepage blog section, its page at `/<slug>`, its link preview tags and its entry in `/rss.xml` all come from that list. The tile is drawn from the feature image and the title, in the post's `theme` colour.
 
 ## Checks
 

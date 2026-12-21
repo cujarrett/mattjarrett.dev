@@ -11,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core'
-import { DatePipe, NgOptimizedImage } from '@angular/common'
+import { DOCUMENT, DatePipe, NgOptimizedImage } from '@angular/common'
 import { Meta } from '@angular/platform-browser'
 import { RouterLink } from '@angular/router'
 import { featureImage, posts } from '../posts'
@@ -45,6 +45,7 @@ export class PostShell implements AfterViewInit {
   readonly slug = input.required<string>()
 
   private readonly meta = inject(Meta)
+  private readonly document = inject(DOCUMENT)
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title')
   private readonly prose = viewChild.required<ElementRef<HTMLElement>>('prose')
   protected readonly minutes = signal(0)
@@ -84,11 +85,14 @@ export class PostShell implements AfterViewInit {
     })
     effect(() => {
       const post = this.post()
+      const url = `${SITE}/${post.slug}/`
+      // index.html names the home page, which would mark every post as a copy of it.
+      this.document.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
       this.meta.updateTag({ name: 'description', content: post.description })
       this.meta.updateTag({ property: 'og:type', content: 'article' })
       this.meta.updateTag({ property: 'og:title', content: post.title })
       this.meta.updateTag({ property: 'og:description', content: post.description })
-      this.meta.updateTag({ property: 'og:url', content: `${SITE}/${post.slug}/` })
+      this.meta.updateTag({ property: 'og:url', content: url })
       this.meta.updateTag({ property: 'og:image', content: SITE + this.image() })
     })
   }

@@ -30,7 +30,7 @@
   <h3 id="how-it-works">How It Works</h3>
   <p>
     A $10
-    <a href="https://www.shelly.com/en-us/products/shop/shelly-pm-mini-gen3">Shelly PM Mini Gen3</a>
+    <a href="https://kb.shelly.cloud/knowledge-base/shelly-pm-mini-gen3">Shelly PM Mini Gen3</a>
     sits inline within the outlet the sump pump plugs into. It fires a webhook on power change — 0W
     at idle, ~700W when the pump kicks on.
   </p>
@@ -41,10 +41,10 @@
   </p>
   <p>
     <strong>sump-pump-bridge</strong> is an <code>Api</code>. It receives the webhook, detects the
-    state transition (idle → running, running → idle), and publishes to an <code>Topic</code>.
+    state transition (idle → running, running → idle), and publishes to a <code>Topic</code>.
   </p>
   <p>
-    <strong>sump-pump-consumer</strong> is also an <code>Api</code>. It reads from an
+    <strong>sump-pump-consumer</strong> is also an <code>Api</code>. It reads from a
     <code>Subscription</code> and exposes Prometheus metrics: runs per hour, total runs, last run
     duration. Prometheus scrapes it. Grafana visualizes it.
   </p>
@@ -56,11 +56,11 @@
   <app-yaml-code [code]="api" />
   <div class="side">
     <div>
-      <p>An <code>Topic</code> declares the stream:</p>
+      <p>A <code>Topic</code> declares the stream:</p>
       <app-yaml-code [code]="topic" />
     </div>
     <div>
-      <p>An <code>Subscription</code> wires a durable consumer to it:</p>
+      <p>A <code>Subscription</code> wires a durable consumer to it:</p>
       <app-yaml-code [code]="subscription" />
     </div>
   </div>
@@ -68,7 +68,7 @@
   <hr />
   <h3 id="up-and-running">Up and Running</h3>
   <p>
-    Pushed up, Argocd and Kubernetes worked the magic, and... the data made us realize we didn't
+    Pushed up, Argo CD and Kubernetes worked the magic, and... the data made us realize we didn't
     have a check valve on our sump pump system.
   </p>
   <p>
