@@ -8,18 +8,18 @@
   background: radial-gradient(120% 90% at 50% 0%, #4a1868, #150a1e 75%);
   color: var(--hl-ink);
   font-family: var(--font-sans);
-  padding: 56px 0 48px;
+  padding-block: var(--section-y) var(--section-end);
 }
 
 .inner {
-  max-width: 1200px;
+  max-width: 1464px;
   margin: 0 auto;
   padding: 0 max(16px, 2rem);
 }
 
 .section-header {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 
 .section-heading {
@@ -32,21 +32,29 @@
 .section-heading a {
   color: var(--hl-ink);
   /* An underline marks the link without relying on colour (WCAG 1.4.1). */
-  text-decoration: underline 3px #d8b4fe;
+  text-decoration: underline 3px var(--hl-s2);
   text-underline-offset: 0.3em;
 }
 
 .section-heading a:hover {
   text-decoration-thickness: 5px;
-  color: #d8b4fe;
+  color: var(--hl-s2);
 }
 
 .photo {
-  margin: 0 0 24px;
+  margin: 0;
   aspect-ratio: 2 / 1;
   border: 1px solid var(--hl-border);
   border-radius: 8px;
   overflow: hidden;
+}
+
+/* Beside the stats, the photo fills whatever height they take. */
+@media (min-width: 1201px) {
+  .photo {
+    aspect-ratio: auto;
+    min-height: 300px;
+  }
 }
 
 .photo img {
@@ -55,11 +63,4 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 55%;
-}
-
-/* A wide screen crops the photo to the rack, so the numbers start on the first screen. */
-@media (min-width: 900px) {
-  .photo {
-    aspect-ratio: 5 / 2;
-  }
 }

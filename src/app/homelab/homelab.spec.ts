@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router'
 import { AutomergeStats, ClusterStats, PlatformStats, Stats } from './stats'
 import { Cluster } from './cluster/cluster'
 import { Platform } from './platform/platform'
+import { phone, wide } from './platform/tree'
 import { Homelab } from './homelab'
 
 const cluster: ClusterStats = {
@@ -32,13 +33,6 @@ const cluster: ClusterStats = {
 }
 
 const platform: PlatformStats = {
-  running: {
-    total: 31,
-    byType: [
-      { type: 'Api', count: 10 },
-      { type: 'GraphApi', count: 4 },
-    ],
-  },
   workspaces: {
     count: 30,
     build: {
@@ -119,32 +113,32 @@ describe('Cluster', () => {
   it('colours a busy node by the dashboard thresholds', async () => {
     const el = await render(Cluster)
     expect(el.querySelector('.metric .v')?.className).toContain('crit')
-    expect(el.textContent).toContain('16 GB, 7 GB free')
   })
 
-  it("lists the cluster's own nodes under the cluster's name, with their pods", async () => {
-    const vm = (name: string, pods: number) => ({
+  it('shows one row per cluster, with its control planes and workers', async () => {
+    const vm = (name: string, role: string, pods: number) => ({
       ...cluster.perNode[0],
       name,
-      role: 'worker',
+      role,
       pods,
     })
     const perNode = [
-      vm('prod-a-control-plane-1', 8),
-      vm('prod-a-worker-1', 61),
-      vm('prod-a-worker-2', 50),
+      vm('prod-a-worker-1', 'worker', 61),
+      vm('prod-a-control-plane-1', 'control-plane', 8),
+      vm('prod-a-worker-2', 'worker', 50),
+      vm('fleet-hub-control-plane-1', 'control-plane', 12),
     ]
     const spy = vi
       .spyOn(fakeStats, 'cluster')
       .mockResolvedValue({ data: { ...cluster, perNode }, at: Date.now() })
     const el = await render(Cluster)
     spy.mockRestore()
-    const text = [...el.querySelectorAll('.nodes')].at(-1)?.textContent
-    expect(text).toContain('prod-a')
-    expect(text).toContain('control plane')
-    expect(text).toContain('worker 1')
-    expect(text).toContain('61')
-    expect(text).not.toContain('Worker, ')
+    const rows = [
+      ...el.querySelectorAll('.side .nodes')[1].querySelectorAll('.row:not(.head):not(.axis)'),
+    ]
+    expect(rows.map((r) => r.querySelector('b')?.textContent)).toEqual(['prod-a', 'fleet-hub'])
+    expect(rows[0].textContent).toContain('1 control plane, 2 workers')
+    expect(rows[0].querySelector('.temp')?.textContent).toBe('119')
   })
 
   it('says how often a point is taken', async () => {
@@ -175,20 +169,26 @@ describe('Cluster', () => {
 })
 
 describe('Platform', () => {
-  it('shows the running total, one big number only and each step sized for the replay', async () => {
-    const el = await render(Platform)
-    expect(el.querySelector('.big b')?.textContent).toBe('31')
-    expect(el.textContent).toContain('GraphQL services')
-    expect(el.textContent).toContain('SQL databases')
-    expect(el.querySelectorAll('.big b').length).toBe(1)
-    expect(el.querySelector('.chart-title')?.textContent).toContain(
-      'Request to ready for an app with real data, auth included.',
+  it('counts up to the build time, then says it is secure and simple', async () => {
+    // happy-dom never reports the number on screen, so it counts up at once.
+    vi.stubGlobal('IntersectionObserver', undefined)
+    const fixture = await mount(Platform)
+    vi.unstubAllGlobals()
+    const el = fixture.nativeElement as HTMLElement
+    await vi.waitFor(
+      () => {
+        fixture.detectChanges()
+        expect(el.textContent).toMatch(/41\s*seconds\s*From request to running/)
+      },
+      { timeout: 3000 },
     )
-    // The slowest step is 41 s on a 44 s axis.
-    const step = el.querySelector('.step:last-child') as HTMLElement
-    expect(step.style.getPropertyValue('--shown')).toBe('41')
-    expect(parseFloat((step.querySelector('.bar') as HTMLElement).style.width)).toBeCloseTo(
-      (41 / 44) * 100,
-    )
+    const text = el.textContent
+    expect(text).toContain('Locked down.')
+    expect(text).toContain('Carry less.')
+  })
+
+  it('draws a line to everything made, and one back to the API from each thing it uses', () => {
+    for (const { boxes, lines } of [wide(), phone()])
+      expect(lines.length).toBe(boxes.filter((b) => b.kind !== 'ask').length + 5)
   })
 })

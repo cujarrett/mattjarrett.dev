@@ -2,6 +2,44 @@
   display: block;
 }
 
+.top {
+  display: grid;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+/* The rack on the left, its numbers beside it.
+   More nodes or clusters add rows on the right, and the photo grows to match. */
+@media (min-width: 1201px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.rack {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 14px;
+}
+
+.side {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.side .nodes {
+  margin-bottom: 0;
+}
+
 .group {
   display: flex;
   flex-wrap: wrap;
@@ -43,16 +81,15 @@ h2 {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
+  grid-template-columns: minmax(0, 1.25fr) repeat(4, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.stat {
+.stat.panel {
   display: grid;
   align-content: space-between;
   gap: 1px;
-  padding-bottom: 14px;
+  padding: 12px 12px 14px;
 }
 
 .label {
@@ -69,7 +106,7 @@ h2 {
 }
 
 .value {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -87,29 +124,7 @@ h2 {
 }
 
 .nodes {
-  margin-bottom: 20px;
-}
-
-.stats + .nodes {
-  margin-bottom: 12px;
-}
-
-/* Network and disk sit beside the cluster's rows, so the section stays short. */
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-  gap: 12px;
-}
-
-.grid .nodes {
-  height: 100%;
-  margin-bottom: 0;
-}
-
-.charts {
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .panel {
@@ -125,7 +140,7 @@ h2 {
   grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr) 60px;
   gap: 18px;
   align-items: center;
-  padding-block: 8px;
+  padding-block: 4px;
   border-top: 1px solid var(--hl-border);
 }
 
@@ -152,8 +167,9 @@ h2 {
   align-items: center;
 }
 
+/* Few rows get tall charts to fill the column. More rows share the same space. */
 .chart {
-  height: 36px;
+  height: clamp(26px, calc(280px / var(--rows, 1) - 20px), 120px);
 }
 
 .v,
@@ -183,10 +199,6 @@ h2 {
   white-space: nowrap;
 }
 
-.right {
-  text-align: right;
-}
-
 span.good {
   color: var(--hl-good);
 }
@@ -199,52 +211,14 @@ span.crit {
   color: var(--hl-crit);
 }
 
-.io {
-  display: grid;
-  align-content: center;
-  gap: 6px;
-}
-
-.io .axis-x {
-  margin-top: -2px;
-}
-
-.io-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.io-vals {
-  display: flex;
-  gap: 14px;
-  font-size: 13px;
-  color: var(--hl-ink-2);
-}
-
-.io-vals .s1::before,
-.io-vals .s2::before {
-  content: '';
-  display: inline-block;
-  width: 10px;
-  height: 3px;
-  margin-right: 6px;
-  vertical-align: middle;
-  background: var(--hl-s1);
-}
-
-.io-vals .s2::before {
-  background: var(--hl-s2);
-}
-
 @media (max-width: 960px) {
   .stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .grid {
-    grid-template-columns: 1fr;
+  /* Five boxes: one across the top leaves an even four below. */
+  .stat:first-child {
+    grid-column: 1 / -1;
   }
 }
 

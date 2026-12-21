@@ -9,8 +9,7 @@
   --about-track: rgba(255, 255, 255, 0.1);
   background-color: #292c33;
   color: var(--about-ink);
-  padding-top: 100px;
-  padding-bottom: 80px;
+  padding-block: var(--section-y);
   /* clip, not auto: a scroll box here would freeze the skill bars' scroll timeline. */
   overflow: clip;
 }
@@ -35,7 +34,7 @@
   border: none;
   border-top: 3px solid var(--about-ink);
   max-width: 50px;
-  margin: 20px auto;
+  margin: 12px auto 0;
 }
 
 .about-columns {
@@ -49,17 +48,17 @@
 .left-col {
   width: 50%;
   float: left;
-  padding: 2%;
+  padding: 24px 2% 0;
 }
 
 .right-col {
   width: 50%;
   float: left;
-  padding: 2%;
+  padding: 24px 2% 0;
 }
 
 .about-block {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
 }
 
 .text-light-faded {
@@ -101,13 +100,16 @@
 /* Skill Bars */
 #skills-graph {
   display: grid;
-  gap: 14px;
-  padding-top: 10px;
+  gap: 8px;
+}
+
+.skill {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  align-items: center;
 }
 
 .skill-name {
-  display: block;
-  margin-bottom: 6px;
   font-size: 13px;
   font-weight: 600;
   font-family: var(--font-sans);
@@ -115,7 +117,7 @@
 }
 
 .track {
-  height: 16px;
+  height: 12px;
   border-radius: 999px;
   background: var(--about-track);
   overflow: hidden;
@@ -140,6 +142,27 @@
 
 .more-about-info a:hover {
   color: var(--theme-primary);
+}
+
+/* Side by side, the skill bars grow to end level with the work history. */
+@media (min-width: 1027px) {
+  .right-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #skills-graph {
+    flex: 1;
+  }
+
+  .track {
+    height: 24px;
+  }
+
+  /* Lines up with the last line of the work history. */
+  .right-col .more-about-info {
+    margin-bottom: 24px;
+  }
 }
 
 /* Responsive */

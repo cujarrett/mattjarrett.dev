@@ -2,17 +2,11 @@
   display: block;
 }
 
-/* Launchpad's own palette, so the section and the app it links to look like one product. */
+/* Launchpad's indigo and grid, so the section and the app it links to look like one product. */
 .platform {
-  --lp-surface: #1a1d27;
-  --lp-bg: #0f1117;
-  --lp-border: #2e3347;
-  --lp-accent: #6366f1;
-  --lp-accent-soft: #c7d2fe;
-  --lp-aws: #fb923c;
-  --lp-success: #22c55e;
+  --accent: #c8ff2e;
   position: relative;
-  padding: 64px 0 72px;
+  padding-block: var(--section-y) var(--section-end);
   color: var(--hl-ink);
   font-family: var(--font-sans);
   background: radial-gradient(120% 90% at 50% 0%, #232a66, #0f1330 75%);
@@ -24,22 +18,22 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(rgba(46, 51, 71, 0.35) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(90deg, rgba(46, 51, 71, 0.35) 1px, transparent 1px) 0 0 / 40px 40px;
-  mask-image: radial-gradient(ellipse 80% 85% at 50% 50%, transparent 55%, #000 100%);
+    linear-gradient(rgba(99, 102, 241, 0.22) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(99, 102, 241, 0.22) 1px, transparent 1px) 0 0 / 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 85% at 50% 50%, transparent 45%, #000 100%);
   pointer-events: none;
 }
 
 .inner {
   position: relative;
-  max-width: 1200px;
+  max-width: 1264px;
   margin: 0 auto;
   padding: 0 max(16px, 2rem);
 }
 
 .section-header {
   text-align: center;
-  margin-bottom: 28px;
+  margin-bottom: 36px;
 }
 
 .section-heading {
@@ -54,7 +48,7 @@
   --mark-size: 1.4em;
   color: var(--hl-ink);
   /* An underline marks the link without relying on colour (WCAG 1.4.1). */
-  text-decoration: underline 3px var(--lp-accent-soft);
+  text-decoration: underline 3px var(--accent);
   text-underline-offset: 0.3em;
 }
 
@@ -66,336 +60,62 @@
 
 .section-heading a:hover {
   text-decoration-thickness: 5px;
-  color: var(--lp-accent-soft);
+  color: var(--accent);
 }
 
 .subline {
-  margin: 18px 0 0;
+  margin: 16px 0 0;
   font-family: var(--font-serif);
-  font-size: 15px;
+  font-size: 16px;
+  line-height: 1.3;
   color: var(--hl-ink-2);
 }
 
-.source {
-  margin: -24px 0 36px;
-}
-
+/* The tree carries the story. The three words say what it means. */
 .cols {
   display: grid;
-  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.5fr);
-  gap: 56px;
-}
-
-.col {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-}
-
-.big b {
-  display: block;
-  font-size: clamp(56px, 8vw, 96px);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.big small {
-  margin-left: 6px;
-  font-size: 0.32em;
-  letter-spacing: 0;
-  color: var(--hl-ink-2);
-}
-
-.big .label-row {
-  display: flex;
-  flex-wrap: wrap;
+  gap: 40px 64px;
   align-items: center;
-  gap: 4px 12px;
 }
 
-.big span {
-  display: block;
-  margin-top: 6px;
-  font-size: 15px;
-  color: var(--hl-ink-2);
-}
-
-/* Sits on the shared first row, just above the chart. */
-.chart-title {
-  align-self: end;
-  margin: 0;
-  max-width: 56ch;
-  font-size: 15px;
-  color: var(--hl-ink-2);
-  text-wrap: balance;
-}
-
-.chart-title strong {
-  color: var(--hl-ink);
-  font-weight: 600;
-}
-
-/* The way in sits under both columns, once the numbers have made the case. */
-.invite {
-  display: flex;
-  justify-content: center;
-  margin-top: 56px;
-}
-
-.types a {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--hl-border);
-  font-size: 14px;
-  color: var(--hl-ink-2);
-}
-
-.types a:hover,
-.types a:focus-visible {
-  color: var(--lp-accent-soft);
-}
-
-.types small {
-  margin-left: 6px;
-  font-size: 12px;
-  color: var(--hl-muted);
-}
-
-.types b {
-  color: var(--hl-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-app-kind-icon {
-  margin-right: 8px;
-  color: var(--hl-muted);
-}
-
-/* The build replays as --scroll rises. Each step lights up once the replay passes its time. */
-.step {
-  --done: clamp(0, (var(--scroll) * var(--total) - var(--s)) * 1000 + 1, 1);
-}
-
-.step app-kind-icon {
-  color: color-mix(in srgb, var(--c) calc(var(--done) * 100%), var(--hl-muted));
-}
-
-/* Stretches to the height of the resource list beside it. */
-.race,
-.race-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.race {
-  flex: 1;
-}
-
-/* Follows the scroll both ways, and is full by the time the chart's top is a third of the
-   way up the screen, well before any bar scrolls away. */
-.race.scroll-fill {
-  animation-range: entry 0% contain 50%;
-}
-
-.steps {
-  position: relative;
-  display: grid;
-  gap: 12px;
-}
-
-/* A full build spreads to the height of the resource list. A short one stays packed. */
-.steps.fill {
-  flex: 1;
-  align-content: space-between;
-}
-
-.step,
-.axis {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 48px;
-  gap: 12px;
-  align-items: center;
-  font-size: 14px;
-}
-
-.nm,
-.t {
-  color: color-mix(in srgb, var(--hl-ink) calc(var(--done) * 100%), var(--hl-muted));
-  font-variant-numeric: tabular-nums;
-}
-
-.t::after {
-  content: ' ✓';
-  color: var(--hl-good);
-  opacity: var(--done);
-}
-
-.t {
-  text-align: right;
-}
-
-.lane {
-  height: 22px;
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-/* Slides in rather than widening, so the browser skips layout on every frame. */
-.bar {
-  height: 100%;
-  min-width: 3px;
-  border-radius: 4px;
-  transform: translateX(
-    calc((min(var(--scroll) * var(--total), var(--shown)) / var(--shown) - 1) * 100%)
-  );
-}
-
-.pi {
-  --c: var(--lp-accent);
-}
-
-.aws {
-  --c: var(--lp-aws);
-}
-
-.entra {
-  --c: #38bdf8;
-}
-
-.app {
-  --c: var(--lp-success);
-}
-
-.bar {
-  background: var(--c);
-}
-
-/* Spans the bar lanes only: past the 150px name column and its gap, short of the
-   48px time column and its gap. */
-.overlay {
-  position: absolute;
-  inset: -6px 60px -6px 162px;
-  pointer-events: none;
-}
-
-.now {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--scroll) * var(--total) / var(--max) * 100%);
-  width: 1px;
-  background: rgba(255, 255, 255, 0.5);
-  /* Shown only mid-replay. */
-  opacity: calc(min(var(--scroll), 1 - var(--scroll)) * 1000);
-}
-
-.axis {
-  font-size: 11px;
-  color: var(--hl-muted);
-}
-
-.axis div {
-  display: flex;
-  justify-content: space-between;
-}
-
-.key {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
-  font-size: 12px;
-  color: var(--hl-ink-2);
-}
-
-.key span::before {
-  content: '';
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-right: 6px;
-  border-radius: 2px;
-  background: var(--c);
-}
-
-@media (max-width: 900px) {
+@media (min-width: 1101px) {
   .cols {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
-}
-
-@media (max-width: 560px) {
-  .step,
-  .axis {
-    grid-template-columns: 132px minmax(0, 1fr) 44px;
-    gap: 8px;
-    font-size: 13px;
-  }
-
-  .nm {
-    white-space: nowrap;
-  }
-
-  .overlay {
-    inset: -6px 52px -6px 140px;
-  }
-}
-
-/* Wide: fits a 14" laptop screen. Shared rows line up the numbers and the lists. */
-@media (min-width: 901px) {
-  .platform {
-    padding: 32px 0 28px;
-  }
-
-  .section-header {
-    margin-bottom: 20px;
-  }
-
-  .cols {
-    grid-template-rows: auto 1fr auto;
-    row-gap: 14px;
-  }
-
-  .col {
-    display: grid;
-    grid-row: span 3;
-    grid-template-rows: subgrid;
-  }
-
-  .big b {
-    font-size: clamp(48px, 6vw, 72px);
-  }
-
-  .big span {
-    font-size: 14px;
-  }
-
-  .types {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 400px) minmax(0, 780px);
     justify-content: space-between;
   }
+}
 
-  .types a {
-    padding: 3px 0;
-  }
+.pillars {
+  display: grid;
+  gap: 24px;
+}
 
-  .steps {
-    gap: 4px;
-  }
+/* Each claim is loud, in Launchpad's violet. */
+.pillars p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--hl-ink-2);
+}
 
-  .lane {
-    height: 16px;
-  }
+.pillars .claim {
+  margin: 2px 0 4px;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #a78bfa;
+}
 
-  .invite {
-    margin-top: 24px;
-  }
+/* Speed leads, so its number is the biggest thing here. */
+.speed .claim {
+  font-size: 32px;
+}
+
+.speed .claim b {
+  display: inline-block;
+  min-width: 1.2ch;
+  font-size: 150px;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
 }

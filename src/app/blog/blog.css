@@ -14,15 +14,12 @@ app-blog {
   --color-ink: #ffffff;
   --color-ink-2: rgba(255, 255, 255, 0.92);
   --color-muted: rgba(255, 255, 255, 0.55);
-  --color-accent: #6ea0ff;
+  --color-accent: #4a82ff;
   /* Chart series. Each post sets its own pair over these. */
   --color-s1: #4a82ff;
   --color-s2: #ff9d0a;
   /* Something going live. */
   --color-live: #c8ff2e;
-  --color-good: #2fdb6c;
-  --color-warn: #fade2a;
-  --color-crit: #f2495c;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   /* Text, photos and charts all share one column. */

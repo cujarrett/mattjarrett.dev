@@ -58,11 +58,21 @@ stop.s2 {
   stop-color: var(--hl-s2);
 }
 
+stop.s3 {
+  stop-color: var(--hl-s3);
+}
+
+stop.s4 {
+  stop-color: var(--hl-s4);
+}
+
 i.good,
 i.warn,
 i.crit,
 i.s1,
-i.s2 {
+i.s2,
+i.s3,
+i.s4 {
   color: var(--hl-s1);
 }
 
@@ -80,6 +90,14 @@ i.crit {
 
 i.s2 {
   color: var(--hl-s2);
+}
+
+i.s3 {
+  color: var(--hl-s3);
+}
+
+i.s4 {
+  color: var(--hl-s4);
 }
 
 .head,

@@ -3,7 +3,7 @@
 }
 
 .contact {
-  padding: 60px 2rem 20px;
+  padding: var(--section-y) 2rem;
   text-align: center;
   max-width: var(--max-content-width);
   margin: 0 auto;
@@ -11,7 +11,7 @@
 
 .section-header {
   text-align: center;
-  margin-bottom: 40px;
+  margin-bottom: 24px;
 }
 
 .section-heading-dark {
@@ -26,7 +26,7 @@ hr.dark {
   border: none;
   border-top: 3px solid #000;
   max-width: 50px;
-  margin: 20px auto;
+  margin: 12px auto 0;
 }
 
 .contact-icons {

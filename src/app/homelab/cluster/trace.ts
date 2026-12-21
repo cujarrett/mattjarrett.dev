@@ -14,7 +14,7 @@ import {
 
 export interface Line {
   values: (number | null)[]
-  tone?: 's1' | 's2'
+  tone?: 's1' | 's2' | 's3' | 's4'
 }
 
 export interface Limits {

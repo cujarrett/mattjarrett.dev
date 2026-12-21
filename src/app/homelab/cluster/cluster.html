@@ -1,132 +1,69 @@
-<div class="group">
-  <h2>Nodes</h2>
-  <app-live-source [updatedAt]="updatedAt()" [failed]="failed()" [details]="details()" />
-  <span class="seg" role="group" aria-label="Time range">
-    @for (r of ranges; track r) {
-      <button type="button" [attr.aria-pressed]="range() === r" (click)="setRange(r)">
-        {{ r }}
-      </button>
-    }
-  </span>
-</div>
-
-<ng-container *ngTemplateOutlet="machines; context: { $implicit: nodes(), label: 'Hardware' }" />
-
-<div class="group">
-  <h2>Clusters</h2>
-</div>
-
-<div class="stats">
-  @let s = summary();
-  <div class="stat panel">
-    <span class="label">Availability, 30d</span>
-    <span class="value nines">{{ s?.availability ?? '–' }}</span>
-  </div>
-  <div class="stat panel">
-    <span class="label">Since power outage</span>
-    <span class="value"
-      >{{ s?.power?.value ?? '–' }}<small>{{ s?.power?.unit ?? 'days' }}</small></span
-    >
-  </div>
-  <div class="stat panel">
-    <span class="label">Since internet outage</span>
-    <span class="value"
-      >{{ s?.internet?.value ?? '–' }}<small>{{ s?.internet?.unit ?? 'days' }}</small></span
-    >
-  </div>
-  <div class="stat panel">
-    <span class="label">Running pods</span>
-    <span class="value">{{ s?.pods ?? '–' }}</span>
-  </div>
-  <div class="stat panel">
-    <span class="label">Apps in sync</span>
-    <span class="value"
-      >{{ s?.apps?.synced ?? '–' }}<small>of {{ s?.apps?.total ?? '–' }}</small></span
-    >
-  </div>
-</div>
-
-<div class="grid">
-  <div>
-    @let m = members();
-    @if (m.rows.length) {
-      <ng-container *ngTemplateOutlet="machines; context: { $implicit: m.rows, label: m.name }" />
-    }
-  </div>
-  <div class="charts">
-    @let ioNow = io();
-    <div class="panel io">
-      <div class="io-head">
-        <span class="label">Network</span>
-        <span class="io-vals"
-          ><span class="s1"
-            >In <b>{{ ioNow ? rate(ioNow.network.a) : '–' }}</b></span
-          ><span class="s2"
-            >Out <b>{{ ioNow ? rate(ioNow.network.b) : '–' }}</b></span
-          ></span
+<div class="top">
+  <!-- The rack photo grows to match the column beside it. -->
+  <div class="rack">
+    <ng-content />
+    <div class="stats">
+      @let s = summary();
+      <div class="stat panel">
+        <span class="label">Availability, 30d</span>
+        <span class="value nines">{{ s?.availability ?? '–' }}</span>
+      </div>
+      <div class="stat panel">
+        <span class="label">Since power outage</span>
+        <span class="value"
+          >{{ s?.power?.value ?? '–' }}<small>{{ s?.power?.unit ?? 'days' }}</small></span
         >
       </div>
-      <div class="chart">
-        @if (ioNow) {
-          <app-trace
-            [lines]="ioNow.network.lines"
-            [span]="ioNow.network.span"
-            [yTicks]="ioNow.network.yTicks"
-            [ticks]="ticks()"
-            [cursor]="cursor()"
-            [stamp]="stamp()"
-            (scrub)="cursor.set($event)"
-          />
-        }
-      </div>
-      <ng-container *ngTemplateOutlet="axis" />
-    </div>
-    <div class="panel io">
-      <div class="io-head">
-        <span class="label">Disk</span>
-        <span class="io-vals"
-          ><span class="s1"
-            >Read <b>{{ ioNow ? rate(ioNow.disk.a) : '–' }}</b></span
-          ><span class="s2"
-            >Write <b>{{ ioNow ? rate(ioNow.disk.b) : '–' }}</b></span
-          ></span
+      <div class="stat panel">
+        <span class="label">Since internet outage</span>
+        <span class="value"
+          >{{ s?.internet?.value ?? '–' }}<small>{{ s?.internet?.unit ?? 'days' }}</small></span
         >
       </div>
-      <div class="chart">
-        @if (ioNow) {
-          <app-trace
-            [lines]="ioNow.disk.lines"
-            [span]="ioNow.disk.span"
-            [yTicks]="ioNow.disk.yTicks"
-            [ticks]="ticks()"
-            [cursor]="cursor()"
-            [stamp]="stamp()"
-            (scrub)="cursor.set($event)"
-          />
-        }
+      <div class="stat panel">
+        <span class="label">Running pods</span>
+        <span class="value">{{ s?.pods ?? '–' }}</span>
       </div>
-      <ng-container *ngTemplateOutlet="axis" />
+      <div class="stat panel">
+        <span class="label">Apps in sync</span>
+        <span class="value"
+          >{{ s?.apps?.synced ?? '–' }}<small>of {{ s?.apps?.total ?? '–' }}</small></span
+        >
+      </div>
     </div>
+  </div>
+  <div class="side" [style.--rows]="nodes().length + clusters().length">
+    <!-- The range sets every chart in this column, so it sits above them all. -->
+    <div class="bar">
+      <app-live-source [updatedAt]="updatedAt()" [failed]="failed()" [details]="details()" />
+      <span class="seg" role="group" aria-label="Time range">
+        @for (r of ranges; track r) {
+          <button type="button" [attr.aria-pressed]="range() === r" (click)="setRange(r)">
+            {{ r }}
+          </button>
+        }
+      </span>
+    </div>
+    <ng-container
+      *ngTemplateOutlet="rows; context: { $implicit: nodes(), label: 'Nodes', last: 'Temp' }"
+    />
+    <ng-container
+      *ngTemplateOutlet="rows; context: { $implicit: clusters(), label: 'Clusters', last: 'Pods' }"
+    />
   </div>
 </div>
 
-<ng-template #machines let-rows let-label="label">
+<ng-template #rows let-rows let-label="label" let-last="last">
   <div class="panel nodes">
     <div class="row head">
       <span class="label">{{ label }}</span><span class="label">CPU</span
-      ><span class="label">Memory</span
-      ><span class="label right">{{ label === 'Hardware' ? 'Temp' : 'Pods' }}</span>
+      ><span class="label">Memory</span><span class="label right">{{ last }}</span>
     </div>
     @for (n of rows; track n.name) {
       <div class="row">
         <div class="nm">
           <b>{{ n.name }}</b>
-          @if (n.host) {
-            <span>Physical box, {{ n.threads }}</span>
-            <span>{{ n.installed }}, {{ free(n.memoryBytes, n.mem) }}</span>
-          } @else {
-            <span>{{ n.role }}, {{ free(n.memoryBytes, n.mem) }}</span>
-          }
+          <span>{{ n.host ? n.installed + ', ' + n.cpus : n.shape }}</span>
         </div>
         <div class="metric">
           <div class="chart">

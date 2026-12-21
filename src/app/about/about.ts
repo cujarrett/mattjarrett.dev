@@ -66,13 +66,14 @@ export class About {
     },
   ]
 
+  // AWS and Kubernetes match the platform chart: orange in AWS, blue in the cluster.
   protected readonly skills: Skill[] = [
-    { name: 'AWS', percent: 50, color: '#f44336' },
-    { name: 'JavaScript', percent: 90, color: '#9c27b0' },
-    { name: 'Angular', percent: 15, color: '#3f51b5' },
-    { name: 'Go', percent: 10, color: '#03a9f4' },
-    { name: 'Kubernetes', percent: 65, color: '#009688' },
-    { name: 'Terraform', percent: 60, color: '#8bc34a' },
-    { name: 'IoT', percent: 50, color: '#f9a825' },
+    { name: 'AWS', percent: 50, color: '#ff9d0a' },
+    { name: 'JavaScript', percent: 90, color: '#ffd500' },
+    { name: 'Angular', percent: 15, color: '#ff1f3d' },
+    { name: 'Go', percent: 10, color: '#19e0e6' },
+    { name: 'Kubernetes', percent: 65, color: '#4a82ff' },
+    { name: 'Terraform', percent: 60, color: '#7b2fff' },
+    { name: 'IoT', percent: 50, color: '#ff2ec4' },
   ]
 }

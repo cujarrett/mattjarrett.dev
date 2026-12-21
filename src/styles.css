@@ -14,6 +14,10 @@
   --font-sans: 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
   --font-serif: 'Merriweather', 'Helvetica Neue', Arial, sans-serif;
   --max-content-width: 1750px;
+  /* Space above and below every home page section. */
+  --section-y: 40px;
+  /* The dense live sections need more room before the next one starts. */
+  --section-end: 60px;
 
   /* Homelab, platform and automerge sections */
   --hl-ink: #ffffff;
@@ -23,18 +27,15 @@
   --hl-border: rgba(255, 255, 255, 0.1);
   --hl-track: rgba(255, 255, 255, 0.1);
   --hl-grid: rgba(255, 255, 255, 0.08);
-  --hl-blue: #5794f2;
-  --hl-purple: #b877d9;
-  --hl-good: #73bf69;
-  --hl-warn: #fade2a;
-  --hl-crit: #f2495c;
-  /* Blue and purple, since green, yellow and red mean health. */
-  --hl-s1: #5794f2;
-  --hl-s2: #ca95e5;
-}
-
-html {
-  scroll-behavior: smooth;
+  /* Health on the live cluster charts. */
+  --hl-good: #1fdb5c;
+  --hl-warn: #ffd500;
+  --hl-crit: #ff3b4a;
+  /* Chart series. */
+  --hl-s1: #4a82ff;
+  --hl-s2: #ff2ec4;
+  --hl-s3: #19e0e6;
+  --hl-s4: #f2f2ec;
 }
 
 html,
@@ -97,7 +98,7 @@ img {
 }
 
 :where(app-home) section {
-  padding: 100px 0;
+  padding: var(--section-y) 0;
 }
 
 /* Scroll-in reveals - the hidden state is added by the Reveal directive

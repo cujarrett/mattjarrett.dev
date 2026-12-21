@@ -23,7 +23,7 @@ export function yamlTokens(line: string): YamlToken[] {
   return tokens.filter((token) => token.text)
 }
 
-// Colours come from the VS Code theme Dracula Purple.
+// The same loud colours as the posts.
 @Component({
   selector: 'app-yaml-code',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,16 +34,16 @@ export function yamlTokens(line: string): YamlToken[] {
       display: block;
     }
     .key {
-      color: #8be9fd;
+      color: #19e0e6;
     }
     .string {
-      color: #27ffd4;
+      color: #c8ff2e;
     }
     .constant {
-      color: #f2ff7a;
+      color: #ff9d0a;
     }
     .dash {
-      color: #ff79c6;
+      color: #ff2ec4;
     }
     .comment {
       color: #8191c2;

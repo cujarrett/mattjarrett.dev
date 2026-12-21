@@ -1,9 +1,6 @@
 :host {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  text-align: center;
+  display: block;
+  margin-top: 24px;
 }
 
 /* Launchpad's own sandbox invite: no fill, and a gradient border that keeps running. */
@@ -52,13 +49,6 @@
 .sandbox-btn:hover::before {
   inset: -4px;
   padding: 4px;
-}
-
-p {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--hl-ink-2);
-  opacity: 0.65;
 }
 
 @keyframes border-run {

@@ -56,7 +56,7 @@ export function areaPoints(points: string, height = 30): string {
 }
 
 // Health colours for lines coloured by threshold, series colours for the rest.
-export type Tone = Health | 's1' | 's2'
+export type Tone = Health | 's1' | 's2' | 's3' | 's4'
 
 export interface Stop {
   offset: number

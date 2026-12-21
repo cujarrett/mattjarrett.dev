@@ -25,8 +25,7 @@ export class Home {
       if (!target) return
       // Live charts above the section grow as their numbers arrive and push it down,
       // so it is put back in view until the reader scrolls on their own.
-      // Instant: the page's smooth scrolling would be cut short by the router.
-      const hold = new ResizeObserver(() => target.scrollIntoView({ behavior: 'instant' }))
+      const hold = new ResizeObserver(() => target.scrollIntoView())
       const stop = () => hold.disconnect()
       // main, since html and body are fixed to the screen's height and never resize.
       hold.observe(target.closest('main') ?? document.body)

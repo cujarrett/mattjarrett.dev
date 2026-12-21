@@ -4,6 +4,7 @@ Personal portfolio site built with Angular (signals, standalone components, OnPu
 
 - **Namespace**: `mattjarrett-dev`
 - **nginx config**: the homelab `Spa` composition generates it. This repo ships none.
+- **Colours**: follow [Dashboard Colors → Website](https://github.com/cujarrett/homelab/blob/main/cluster/monitoring/dashboard-colors.md#website). Loud, flat colours. No pastels
 - **Angular instructions**: See [.github/instructions/angular.instructions.md](.github/instructions/angular.instructions.md)
 
 ### Key Files

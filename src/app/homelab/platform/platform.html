@@ -6,98 +6,33 @@
           ><app-launchpad-mark #mark aria-hidden="true" />My Internal Developer Platform</a
         >
       </h1>
-      <p class="subline">
-        Developers ask for an app, a database or a bucket. Kubernetes has it running in under a
-        minute.
-      </p>
+      <p class="subline">You declare what you want. The platform puts it in the air.</p>
+      <app-sandbox-cta />
     </div>
 
     <div class="cols">
-      <div class="col">
-        <div class="big">
-          <b>{{ data()?.running?.total ?? '–' }}</b>
-          <span class="label-row"
-            >Platform resources running now
-            <app-live-source [updatedAt]="updatedAt()" [failed]="failed()"
-          /></span>
+      <div class="pillars">
+        <div class="speed">
+          <p class="claim" #count>
+            @if (shown(); as n) {
+              <b>{{ n }}</b> seconds
+            } @else {
+              <b>&lt;1</b> minute
+            }
+          </p>
+          <p>From request to running.</p>
         </div>
-        <div class="types">
-          @for (t of types(); track t.name) {
-            <a [href]="t.href" target="_blank" rel="noopener noreferrer">
-              <span
-                ><app-kind-icon [kind]="t.type" />{{ t.name }}
-                @if (t.tech) {
-                  <small>{{ t.tech }}</small>
-                }</span
-              ><b>{{ t.count }}</b>
-            </a>
-          }
+        <div class="secure">
+          <p class="claim">Locked down.</p>
+          <p>Encrypted traffic, its own identity, deny by default.</p>
+        </div>
+        <div class="simple">
+          <p class="claim">Carry less.</p>
+          <p>Teams solve the business problem. The platform carries the rest.</p>
         </div>
       </div>
 
-      <div class="col">
-        <!-- A plain title, so the chart is not read as a second live counter. -->
-        <p class="chart-title">
-          @if (failed() && !build()) {
-            Live stats are unavailable right now.
-          } @else {
-            <strong>Request to ready</strong> for an app with real data, auth included.
-          }
-        </p>
-
-        @if (build(); as b) {
-          <div class="race scroll-fill" [style.--total]="b.total" [style.--max]="b.max">
-            <div class="steps fill">
-              <div class="overlay" aria-hidden="true">
-                <i class="now"></i>
-              </div>
-              @for (s of b.steps; track s.name) {
-                <div
-                  class="step"
-                  [class]="s.where"
-                  [style.--s]="s.seconds"
-                  [style.--shown]="s.shown"
-                >
-                  <span class="nm">
-                    @if (s.kind) {
-                      <app-kind-icon [kind]="s.kind" />
-                    }
-                    {{ s.name }}</span
-                  >
-                  <div class="lane">
-                    <div class="bar" [class]="s.where" [style.width.%]="s.width"></div>
-                  </div>
-                  <span class="t">{{ s.label }}</span>
-                </div>
-              }
-            </div>
-          </div>
-          <!-- Outside the replay, so the bars alone match the list beside them in height. -->
-          <div class="race-foot">
-            <div class="axis">
-              <span></span>
-              <div>
-                @for (tick of b.ticks; track tick) {
-                  <span>{{ tick }}s</span>
-                }
-              </div>
-              <span></span>
-            </div>
-            <div class="key">
-              <span class="pi">In Cluster</span>
-              <span class="aws">In AWS</span>
-              @if (b.hasEntra) {
-                <span class="entra">In Entra</span>
-              }
-              <span class="app">App serving traffic</span>
-            </div>
-          </div>
-        }
-      </div>
-    </div>
-
-    <div class="invite" appReveal>
-      <app-sandbox-cta />
+      <app-resource-tree />
     </div>
   </div>
 </section>

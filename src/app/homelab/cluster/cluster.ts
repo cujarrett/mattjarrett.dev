@@ -12,20 +12,38 @@ import {
 import { DOCUMENT, NgTemplateOutlet, isPlatformBrowser } from '@angular/common'
 import { ClusterRange, ClusterStats, Stats } from '../stats'
 import { LiveSource } from '../live-source'
-import {
-  bytesPerSecond,
-  daysSince,
-  gibibytes,
-  health,
-  interval,
-  last,
-  niceTicks,
-  rateLabel,
-  spanOf,
-  stampOf,
-  timeTicks,
-} from '../charts'
+import { daysSince, health, interval, last, stampOf, timeTicks } from '../charts'
 import { Limits, Line, Trace } from './trace'
+
+// A VM's cluster: its name up to the part that names its role.
+// Talos and Cluster API both name VMs <cluster>-<role>-<n>.
+export function clusterOf(vm: string): string {
+  return vm.replace(/-(control-plane|controlplane|cp|worker|workers|md-\d+)(-.*)?$/, '')
+}
+
+function withLines<T extends { cpu: (number | null)[]; mem: (number | null)[] }>(row: T) {
+  return {
+    ...row,
+    cpuLines: [{ values: row.cpu }] satisfies Line[],
+    memLines: [{ values: row.mem }] satisfies Line[],
+  }
+}
+
+// A weighted average at each sample. Gaps in one VM leave the others to carry it.
+function blend(series: { values: (number | null)[]; weight: number }[]): (number | null)[] {
+  const length = Math.max(0, ...series.map((s) => s.values.length))
+  return Array.from({ length }, (_, i) => {
+    let sum = 0
+    let total = 0
+    for (const s of series) {
+      const v = s.values[i]
+      if (v === null || v === undefined) continue
+      sum += v * s.weight
+      total += s.weight
+    }
+    return total ? sum / total : null
+  })
+}
 
 @Component({
   selector: 'app-cluster',
@@ -80,62 +98,51 @@ export class Cluster {
       return {
         name: n.name,
         host: role === 'Host',
+        controlPlane: role === 'Control',
         pods: n.pods,
-        role: `${role}, ${gibibytes(n.memoryBytes)} GB`,
         // Installed memory comes in 8 GB sticks. Linux reports a little less than that.
-        installed: `${Math.ceil(n.memoryBytes / 2 ** 33) * 8} GB`,
-        threads: n.cores ? `${n.cores} threads` : 'runs the VMs',
+        installed: `${Math.ceil(n.memoryBytes / 2 ** 33) * 8} GB RAM`,
+        cpus: n.cores ? `${n.cores} CPUs` : 'runs the VMs',
+        cores: n.cores ?? 0,
         memoryBytes: n.memoryBytes,
         cpu: n.cpu,
-        cpuLines: [{ values: n.cpu }] satisfies Line[],
         mem: n.memory,
-        memLines: [{ values: n.memory }] satisfies Line[],
         temperatureC: n.temperatureC,
         temperature: n.temperature,
       }
     }),
   )
 
-  protected readonly nodes = computed(() => this.machines().filter((n) => n.host))
+  protected readonly nodes = computed(() =>
+    this.machines()
+      .filter((n) => n.host)
+      .map(withLines),
+  )
 
-  // The cluster's own nodes. They share a name prefix, which is the cluster's name.
-  protected readonly members = computed(() => {
-    const rows = this.machines().filter((n) => !n.host)
-    const names = rows.map((n) => n.name)
-    let shared = rows.length > 1 ? names[0] : ''
-    while (shared && !names.every((name) => name.startsWith(shared))) shared = shared.slice(0, -1)
-    shared = shared.slice(0, shared.lastIndexOf('-') + 1)
-    return {
-      name: shared.slice(0, -1) || 'Node',
-      rows: rows.map((n) => {
-        // Matches the kiosk: "worker 1", and "control plane" while there is only one.
-        const short = n.name.slice(shared.length)
-        const kind = short.replace(/-\d+$/, '')
-        const alone = rows.filter((r) => r.name.startsWith(shared + kind + '-')).length === 1
-        const name = (alone ? kind : short).replaceAll('-', ' ')
-        return { ...n, name, role: n.role.slice(n.role.indexOf(', ') + 2) }
-      }),
+  // One row per cluster, so more clusters add rows, not panels.
+  // Its numbers blend its VMs, weighted by each VM's size.
+  protected readonly clusters = computed(() => {
+    const groups = new Map<string, ReturnType<typeof this.machines>>()
+    for (const vm of this.machines().filter((n) => !n.host)) {
+      const name = clusterOf(vm.name)
+      groups.set(name, [...(groups.get(name) ?? []), vm])
     }
-  })
-
-  protected readonly io = computed(() => {
-    const d = this.data()
-    if (!d) return null
-    const pair = (a: (number | null)[], b: (number | null)[]) => {
-      const lines: Line[] = [
-        { values: a, tone: 's1' },
-        { values: b, tone: 's2' },
-      ]
-      // Both lines share one scale that starts at zero, so in and out compare honestly.
-      // The top sits above the busiest sample, which keeps its label clear of the line.
-      const { span, ticks } = niceTicks(0, spanOf(a, b).hi * 1.15, 4)
-      const yTicks = ticks.map((value) => ({
-        value,
-        label: value === span.hi ? rateLabel(value) : '',
-      }))
-      return { a, b, lines, span, yTicks }
-    }
-    return { network: pair(d.network.in, d.network.out), disk: pair(d.disk.read, d.disk.write) }
+    return [...groups].map(([name, vms]) => {
+      const planes = vms.filter((vm) => vm.controlPlane).length
+      const workers = vms.length - planes
+      return withLines({
+        name,
+        shape: [
+          planes && `${planes} control plane${planes === 1 ? '' : 's'}`,
+          workers && `${workers} worker${workers === 1 ? '' : 's'}`,
+        ]
+          .filter(Boolean)
+          .join(', '),
+        pods: vms.reduce((sum, vm) => sum + (vm.pods ?? 0), 0),
+        cpu: blend(vms.map((vm) => ({ values: vm.cpu, weight: vm.cores || 1 }))),
+        mem: blend(vms.map((vm) => ({ values: vm.mem, weight: vm.memoryBytes }))),
+      })
+    })
   })
 
   protected readonly ticks = computed(() => timeTicks(this.data()?.timestamps ?? []))
@@ -149,7 +156,7 @@ export class Cluster {
 
   protected readonly details = computed(() => {
     const times = this.data()?.timestamps ?? []
-    const source = 'from Prometheus on the rack above'
+    const source = 'from Prometheus on this rack'
     return [times.length < 2 ? source : `${source}, a point every ${interval(times[1] - times[0])}`]
   })
 
@@ -161,14 +168,12 @@ export class Cluster {
 
   protected pct(values: (number | null)[]) {
     const v = this.at(values)
-    if (v === null) return { text: '–', health: 'good' as const }
-    return { text: `${Math.round(v)}%`, health: health(v, this.limits.warn, this.limits.crit) }
-  }
-
-  // Memory still free, under the cursor or right now.
-  protected free(totalBytes: number, usedPercent: (number | null)[]): string {
-    const used = this.at(usedPercent)
-    return used === null ? '' : `${gibibytes(totalBytes * (1 - used / 100))} GB free`
+    if (v === null) return { text: '–', value: 0, health: 'good' as const }
+    return {
+      text: `${Math.round(v)}%`,
+      value: v,
+      health: health(v, this.limits.warn, this.limits.crit),
+    }
   }
 
   // The temperature under the cursor, or the current one when nothing is hovered.
@@ -177,11 +182,6 @@ export class Cluster {
     const v = i === null ? n.temperatureC : (n.temperature[i] ?? null)
     if (v === null) return { text: '–', health: 'good' as const }
     return { text: `${v.toFixed(1)}°C`, health: health(v, 80, 90) }
-  }
-
-  protected rate(values: (number | null)[]): string {
-    const v = this.at(values)
-    return v === null ? '–' : bytesPerSecond(v)
   }
 
   // Every range is kept once loaded, so switching shows numbers at once.

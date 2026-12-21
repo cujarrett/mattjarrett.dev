@@ -1,0 +1,45 @@
+@for (tree of trees; track tree.layout) {
+  <svg
+    class="scroll-fill"
+    [class]="tree.layout"
+    role="img"
+    aria-label="Your app is five declared things, and what each becomes. Web app: a deployment, an HTTPS route with a rate limit, and service mesh config. API: a deployment with app metrics, a SPIFFE identity that becomes 1-hour AWS keys, a Redis cache and service mesh config. SQL database: Postgres. NoSQL table: a DynamoDB table with an access role. Storage bucket: an S3 bucket with an access role. The cache, database, table and bucket all connect back to the API through service bindings."
+    [attr.viewBox]="'0 0 ' + tree.width + ' ' + tree.height"
+  >
+    @for (line of tree.rootLines; track $index) {
+      <g [style.--step]="line.step" [style.--ask]="line.ask" [style.--c]="line.color">
+        <path class="line" pathLength="1" [attr.d]="line.d" />
+        <path class="light" pathLength="1" [attr.d]="line.d" />
+      </g>
+    }
+    <g
+      class="root"
+      style="--step: 0; --ask: 0"
+      [style.--c]="tree.root.color"
+      [attr.transform]="'translate(0 ' + tree.root.y + ')'"
+    >
+      <rect y="-13" [attr.width]="tree.root.w" height="26" rx="6" />
+      <text x="12">{{ tree.root.name }}</text>
+    </g>
+    <g [attr.transform]="'translate(' + tree.dx + ' ' + tree.dy + ')'">
+      @for (line of tree.lines; track $index) {
+        <g [style.--step]="line.step" [style.--ask]="line.ask" [style.--c]="line.color">
+          <path class="line" pathLength="1" [attr.d]="line.d" />
+          <path class="light" pathLength="1" [attr.d]="line.d" />
+        </g>
+      }
+      @for (box of tree.boxes; track $index) {
+        <g
+          [class]="box.kind"
+          [style.--step]="box.step"
+          [style.--ask]="box.ask"
+          [style.--c]="box.color"
+          [attr.transform]="'translate(' + box.x + ' ' + box.y + ')'"
+        >
+          <rect y="-13" [attr.width]="box.w" height="26" rx="6" />
+          <text x="12">{{ box.name }}</text>
+        </g>
+      }
+    </g>
+  </svg>
+}

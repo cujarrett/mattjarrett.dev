@@ -68,10 +68,10 @@ export interface SourceLink {
     }
     @keyframes pulse {
       from {
-        box-shadow: 0 0 0 0 rgba(115, 191, 105, 0.6);
+        box-shadow: 0 0 0 0 rgba(31, 219, 92, 0.6);
       }
       to {
-        box-shadow: 0 0 0 8px rgba(115, 191, 105, 0);
+        box-shadow: 0 0 0 8px rgba(31, 219, 92, 0);
       }
     }
     @media (prefers-reduced-motion: reduce) {

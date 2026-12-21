@@ -1,0 +1,131 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+}
+
+.phone {
+  display: none;
+  max-width: 22rem;
+}
+
+@media (max-width: 600px) {
+  .wide {
+    display: none;
+  }
+
+  .phone {
+    display: block;
+  }
+}
+
+/* Fully grown by the time the section fills the screen. */
+.scroll-fill {
+  animation-range: entry 10% contain 0%;
+}
+
+/* Each ask starts on its own, top to bottom. Each step shows a little after the one before. */
+g {
+  --shown: clamp(0, (var(--scroll) * 7 - var(--ask) * 0.6 - var(--step) * 0.5) / 0.6, 1);
+  /* When the light sets off along this step, once what comes before it is lit. */
+  --at: calc(var(--ask) * 0.8s + var(--step) * 0.6s);
+}
+
+path {
+  fill: none;
+  stroke: var(--c);
+}
+
+.line {
+  stroke-width: 1.25;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--shown));
+}
+
+/* A dot of light leaves each ask, splits down its limbs and lights what it reaches. */
+.light {
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.001 2;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 6px var(--c));
+  animation: run 5s ease-in-out var(--at) infinite;
+}
+
+@keyframes run {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  12% {
+    stroke-dashoffset: -1;
+    opacity: 1;
+  }
+  13%,
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+
+.thing rect,
+.magic rect {
+  stroke: var(--c);
+  stroke-opacity: 0;
+  animation: lit 5s ease-out calc(var(--at) + 0.6s) infinite;
+}
+
+@keyframes lit {
+  0% {
+    stroke-opacity: 1;
+  }
+  30%,
+  100% {
+    stroke-opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light,
+  .thing rect,
+  .magic rect {
+    animation: none;
+  }
+}
+
+g {
+  opacity: var(--shown);
+}
+
+rect {
+  fill: rgba(255, 255, 255, 0.09);
+}
+
+text {
+  dominant-baseline: central;
+  fill: var(--hl-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+/* What a developer declares: solid, so it stands apart from what the platform makes. */
+.ask rect,
+.root rect {
+  fill: var(--c);
+}
+
+.ask text,
+.root text {
+  fill: #0c0d0f;
+  font-weight: 700;
+}
+
+/* What a builder never asked for and gets anyway. */
+.magic text {
+  fill: var(--c);
+  font-weight: 600;
+}
