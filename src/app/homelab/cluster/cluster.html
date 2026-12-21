@@ -113,8 +113,8 @@
 <ng-template #machines let-rows let-label="label">
   <div class="panel nodes">
     <div class="row head">
-      <span class="label">{{ label }}</span
-      ><span class="label">CPU</span><span class="label">Memory</span
+      <span class="label">{{ label }}</span><span class="label">CPU</span
+      ><span class="label">Memory</span
       ><span class="label right">{{ label === 'Hardware' ? 'Temp' : 'Pods' }}</span>
     </div>
     @for (n of rows; track n.name) {
