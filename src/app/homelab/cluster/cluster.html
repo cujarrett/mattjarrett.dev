@@ -1,5 +1,5 @@
 <div class="group">
-  <h2>Cluster</h2>
+  <h2>Nodes</h2>
   <app-live-source [updatedAt]="updatedAt()" [failed]="failed()" [details]="details()" />
   <span class="seg" role="group" aria-label="Time range">
     @for (r of ranges; track r) {
@@ -8,6 +8,12 @@
       </button>
     }
   </span>
+</div>
+
+<ng-container *ngTemplateOutlet="machines; context: { $implicit: nodes(), label: 'Hardware' }" />
+
+<div class="group">
+  <h2>Clusters</h2>
 </div>
 
 <div class="stats">
@@ -29,12 +35,6 @@
     >
   </div>
   <div class="stat panel">
-    <span class="label">Nodes</span>
-    <span class="value"
-      >{{ s?.nodes?.ready ?? '–' }}<small>of {{ s?.nodes?.total ?? 4 }}</small></span
-    >
-  </div>
-  <div class="stat panel">
     <span class="label">Running pods</span>
     <span class="value">{{ s?.pods ?? '–' }}</span>
   </div>
@@ -47,59 +47,13 @@
 </div>
 
 <div class="grid">
-  <div class="panel nodes">
-    <div class="row head">
-      <span class="label">Hardware</span><span class="label">CPU</span
-      ><span class="label">Memory</span><span class="label right">Temp</span>
-    </div>
-    @for (n of nodes(); track n.name) {
-      <div class="row">
-        <div class="nm">
-          <b>{{ n.name }}</b>
-          <span>{{ n.role }}</span>
-        </div>
-        <div class="metric">
-          <div class="chart">
-            <app-trace
-              [lines]="n.cpuLines"
-              [limits]="limits"
-              [ticks]="ticks()"
-              [cursor]="cursor()"
-              [stamp]="stamp()"
-              (scrub)="cursor.set($event)"
-            />
-          </div>
-          @let cpu = pct(n.cpu);
-          <span class="v" [class]="cpu.health">{{ cpu.text }}</span>
-        </div>
-        <div class="metric">
-          <div class="chart">
-            <app-trace
-              [lines]="n.memLines"
-              [limits]="limits"
-              [ticks]="ticks()"
-              [cursor]="cursor()"
-              [stamp]="stamp()"
-              (scrub)="cursor.set($event)"
-            />
-          </div>
-          @let mem = pct(n.mem);
-          <span class="v" [class]="mem.health">{{ mem.text }}</span>
-        </div>
-        @let t = degrees(n);
-        <span class="temp" [class]="t.health">{{ t.text }}</span>
-      </div>
-    }
-    @if (nodes().length) {
-      <div class="row axis">
-        <span></span>
-        <div class="metric"><ng-container *ngTemplateOutlet="axis" /><span></span></div>
-        <div class="metric"><ng-container *ngTemplateOutlet="axis" /><span></span></div>
-        <span></span>
-      </div>
+  <div>
+    @let m = members();
+    @if (m.rows.length) {
+      <ng-container *ngTemplateOutlet="machines; context: { $implicit: m.rows, label: m.name }" />
     }
   </div>
-  <div class="side">
+  <div class="charts">
     @let ioNow = io();
     <div class="panel io">
       <div class="io-head">
@@ -155,6 +109,71 @@
     </div>
   </div>
 </div>
+
+<ng-template #machines let-rows let-label="label">
+  <div class="panel nodes">
+    <div class="row head">
+      <span class="label">{{ label }}</span
+      ><span class="label">CPU</span><span class="label">Memory</span
+      ><span class="label right">{{ label === 'Hardware' ? 'Temp' : 'Pods' }}</span>
+    </div>
+    @for (n of rows; track n.name) {
+      <div class="row">
+        <div class="nm">
+          <b>{{ n.name }}</b>
+          @if (n.host) {
+            <span>Physical box, {{ n.threads }}</span>
+            <span>{{ n.installed }}, {{ free(n.memoryBytes, n.mem) }}</span>
+          } @else {
+            <span>{{ n.role }}, {{ free(n.memoryBytes, n.mem) }}</span>
+          }
+        </div>
+        <div class="metric">
+          <div class="chart">
+            <app-trace
+              [lines]="n.cpuLines"
+              [limits]="limits"
+              [ticks]="ticks()"
+              [cursor]="cursor()"
+              [stamp]="stamp()"
+              (scrub)="cursor.set($event)"
+            />
+          </div>
+          @let cpu = pct(n.cpu);
+          <span class="v" [class]="cpu.health">{{ cpu.text }}</span>
+        </div>
+        <div class="metric">
+          <div class="chart">
+            <app-trace
+              [lines]="n.memLines"
+              [limits]="limits"
+              [ticks]="ticks()"
+              [cursor]="cursor()"
+              [stamp]="stamp()"
+              (scrub)="cursor.set($event)"
+            />
+          </div>
+          @let mem = pct(n.mem);
+          <span class="v" [class]="mem.health">{{ mem.text }}</span>
+        </div>
+        @if (n.host) {
+          @let t = degrees(n);
+          <span class="temp" [class]="t.health">{{ t.text }}</span>
+        } @else {
+          <span class="temp">{{ n.pods ?? '–' }}</span>
+        }
+      </div>
+    }
+    @if (rows.length) {
+      <div class="row axis">
+        <span></span>
+        <div class="metric"><ng-container *ngTemplateOutlet="axis" /><span></span></div>
+        <div class="metric"><ng-container *ngTemplateOutlet="axis" /><span></span></div>
+        <span></span>
+      </div>
+    }
+  </div>
+</ng-template>
 
 <!-- Time labels at the same positions as the faint vertical grid in each chart. -->
 <ng-template #axis>

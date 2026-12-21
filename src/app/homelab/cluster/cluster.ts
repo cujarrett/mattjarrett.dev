@@ -48,8 +48,8 @@ export class Cluster {
   private readonly now = signal(Date.now())
   // Sample index under the pointer, shared by every chart so they scrub together.
   protected readonly cursor = signal<number | null>(null)
-  // CPU and memory percent. Yellow from 80, red from 85.
-  protected readonly limits: Limits = { warn: 80, crit: 85 }
+  // CPU and memory percent. Yellow from 80, red from 90.
+  protected readonly limits: Limits = { warn: 80, crit: 90 }
 
   protected readonly summary = computed(() => {
     const d = this.data()
@@ -68,18 +68,24 @@ export class Cluster {
       availability: d.availability30d === null ? '–' : `${d.availability30d.toFixed(4)}%`,
       power: streak(d.lastPowerOutage, d.powerWatchedSince),
       internet: streak(d.lastInternetOutage, d.internetWatchedSince),
-      nodes: d.nodes,
       pods: d.pods,
       apps: d.apps,
     }
   })
 
-  protected readonly nodes = computed(() =>
+  private readonly machines = computed(() =>
     (this.data()?.perNode ?? []).map((n) => {
-      const role = n.role === 'control-plane' ? 'Control' : 'Worker'
+      // host: a physical box that runs the cluster's VMs.
+      const role = { 'control-plane': 'Control', worker: 'Worker' }[n.role] ?? 'Host'
       return {
         name: n.name,
+        host: role === 'Host',
+        pods: n.pods,
         role: `${role}, ${gibibytes(n.memoryBytes)} GB`,
+        // Installed memory comes in 8 GB sticks. Linux reports a little less than that.
+        installed: `${Math.ceil(n.memoryBytes / 2 ** 33) * 8} GB`,
+        threads: n.cores ? `${n.cores} threads` : 'runs the VMs',
+        memoryBytes: n.memoryBytes,
         cpu: n.cpu,
         cpuLines: [{ values: n.cpu }] satisfies Line[],
         mem: n.memory,
@@ -89,6 +95,28 @@ export class Cluster {
       }
     }),
   )
+
+  protected readonly nodes = computed(() => this.machines().filter((n) => n.host))
+
+  // The cluster's own nodes. They share a name prefix, which is the cluster's name.
+  protected readonly members = computed(() => {
+    const rows = this.machines().filter((n) => !n.host)
+    const names = rows.map((n) => n.name)
+    let shared = rows.length > 1 ? names[0] : ''
+    while (shared && !names.every((name) => name.startsWith(shared))) shared = shared.slice(0, -1)
+    shared = shared.slice(0, shared.lastIndexOf('-') + 1)
+    return {
+      name: shared.slice(0, -1) || 'Node',
+      rows: rows.map((n) => {
+        // Matches the kiosk: "worker 1", and "control plane" while there is only one.
+        const short = n.name.slice(shared.length)
+        const kind = short.replace(/-\d+$/, '')
+        const alone = rows.filter((r) => r.name.startsWith(shared + kind + '-')).length === 1
+        const name = (alone ? kind : short).replaceAll('-', ' ')
+        return { ...n, name, role: n.role.slice(n.role.indexOf(', ') + 2) }
+      }),
+    }
+  })
 
   protected readonly io = computed(() => {
     const d = this.data()
@@ -137,12 +165,18 @@ export class Cluster {
     return { text: `${Math.round(v)}%`, health: health(v, this.limits.warn, this.limits.crit) }
   }
 
+  // Memory still free, under the cursor or right now.
+  protected free(totalBytes: number, usedPercent: (number | null)[]): string {
+    const used = this.at(usedPercent)
+    return used === null ? '' : `${gibibytes(totalBytes * (1 - used / 100))} GB free`
+  }
+
   // The temperature under the cursor, or the current one when nothing is hovered.
   protected degrees(n: { temperatureC: number | null; temperature: (number | null)[] }) {
     const i = this.cursor()
     const v = i === null ? n.temperatureC : (n.temperature[i] ?? null)
     if (v === null) return { text: '–', health: 'good' as const }
-    return { text: `${v.toFixed(1)}°C`, health: health(v, 70, 80) }
+    return { text: `${v.toFixed(1)}°C`, health: health(v, 80, 90) }
   }
 
   protected rate(values: (number | null)[]): string {

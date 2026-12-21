@@ -43,7 +43,7 @@ h2 {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 12px;
 }
@@ -86,9 +86,29 @@ h2 {
   color: var(--hl-good);
 }
 
+.nodes {
+  margin-bottom: 20px;
+}
+
+.stats + .nodes {
+  margin-bottom: 12px;
+}
+
+/* Network and disk sit beside the cluster's rows, so the section stays short. */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.grid .nodes {
+  height: 100%;
+  margin-bottom: 0;
+}
+
+.charts {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
   gap: 12px;
 }
 
@@ -102,7 +122,7 @@ h2 {
 
 .row {
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr) 60px;
+  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr) 60px;
   gap: 18px;
   align-items: center;
   padding-block: 8px;
@@ -120,6 +140,7 @@ h2 {
 }
 
 .nm span {
+  display: block;
   font-size: 11px;
   color: var(--hl-muted);
 }
@@ -132,7 +153,7 @@ h2 {
 }
 
 .chart {
-  height: 44px;
+  height: 36px;
 }
 
 .v,
@@ -176,12 +197,6 @@ span.warn {
 
 span.crit {
   color: var(--hl-crit);
-}
-
-.side {
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  gap: 12px;
 }
 
 .io {

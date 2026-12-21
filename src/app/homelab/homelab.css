@@ -8,7 +8,7 @@
   background: radial-gradient(120% 90% at 50% 0%, #4a1868, #150a1e 75%);
   color: var(--hl-ink);
   font-family: var(--font-sans);
-  padding: 80px 0 72px;
+  padding: 56px 0 48px;
 }
 
 .inner {
@@ -19,7 +19,7 @@
 
 .section-header {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .section-heading {
@@ -42,7 +42,7 @@
 }
 
 .photo {
-  margin: 0 0 32px;
+  margin: 0 0 24px;
   aspect-ratio: 2 / 1;
   border: 1px solid var(--hl-border);
   border-radius: 8px;
@@ -53,4 +53,13 @@
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: 50% 55%;
+}
+
+/* A wide screen crops the photo to the rack, so the numbers start on the first screen. */
+@media (min-width: 900px) {
+  .photo {
+    aspect-ratio: 5 / 2;
+  }
 }

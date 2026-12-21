@@ -18,6 +18,10 @@ export interface ClusterStats {
   perNode: {
     name: string
     role: string
+    // Running pods on a cluster node. An older homelab-stats leaves it out.
+    pods?: number
+    // CPU threads the machine has. An older homelab-stats leaves it out.
+    cores?: number
     memoryBytes: number
     temperatureC: number | null
     temperature: (number | null)[]

@@ -18,8 +18,8 @@ const cluster: ClusterStats = {
   podSeries: [144, 145],
   perNode: [
     {
-      name: 'ctrl-1',
-      role: 'control-plane',
+      name: 'node-1',
+      role: 'host',
       memoryBytes: 17_002_577_920,
       temperatureC: 44.1,
       temperature: [40, 44.1],
@@ -119,7 +119,32 @@ describe('Cluster', () => {
   it('colours a busy node by the dashboard thresholds', async () => {
     const el = await render(Cluster)
     expect(el.querySelector('.metric .v')?.className).toContain('crit')
-    expect(el.textContent).toContain('Control, 16 GB')
+    expect(el.textContent).toContain('16 GB, 7 GB free')
+  })
+
+  it("lists the cluster's own nodes under the cluster's name, with their pods", async () => {
+    const vm = (name: string, pods: number) => ({
+      ...cluster.perNode[0],
+      name,
+      role: 'worker',
+      pods,
+    })
+    const perNode = [
+      vm('prod-a-control-plane-1', 8),
+      vm('prod-a-worker-1', 61),
+      vm('prod-a-worker-2', 50),
+    ]
+    const spy = vi
+      .spyOn(fakeStats, 'cluster')
+      .mockResolvedValue({ data: { ...cluster, perNode }, at: Date.now() })
+    const el = await render(Cluster)
+    spy.mockRestore()
+    const text = [...el.querySelectorAll('.nodes')].at(-1)?.textContent
+    expect(text).toContain('prod-a')
+    expect(text).toContain('control plane')
+    expect(text).toContain('worker 1')
+    expect(text).toContain('61')
+    expect(text).not.toContain('Worker, ')
   })
 
   it('says how often a point is taken', async () => {
