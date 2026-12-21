@@ -29,8 +29,9 @@ interface Thing {
 
 const MESH: Thing = { name: 'Service mesh config', magic: true }
 const BINDINGS: Thing = { name: 'Service bindings', magic: true }
-// The API's own role for this one table or bucket.
-const ACCESS: Thing = { name: 'Access role', magic: true, binds: true }
+// The API's own access to this one database, table, bucket or namespace.
+// A password in the rack and an IAM role in AWS, so it is named for what it does.
+const ACCESS: Thing = { name: 'Scoped access', magic: true, binds: true }
 
 // The files in the sandbox demo.
 // Names are what an app talks to, so they hold on private and public cloud alike.
@@ -55,7 +56,7 @@ const ASKS: Ask[] = [
   },
   {
     name: 'SQL database',
-    makes: [{ name: 'Postgres', binds: true }],
+    makes: [{ name: 'Postgres', then: ACCESS }],
   },
   { name: 'NoSQL table', makes: [{ name: 'DynamoDB table', then: ACCESS }] },
   { name: 'Storage bucket', makes: [{ name: 'S3 bucket', then: ACCESS }] },
@@ -254,7 +255,9 @@ function draw(
   const lane = (i: number) => edge + LANE * (i + 1)
   binds.forEach((from, i) => {
     const x = lane(i)
-    const end = target.y + (1 - i) * 7
+    // Spread across the box's height, so every line lands on it however many there are.
+    const end =
+      target.y + ((binds.length - 1) / 2 - i) * Math.min(7, 18 / Math.max(1, binds.length - 1))
     const d = `M${from.x + from.w} ${from.y}H${x - 6}Q${x} ${from.y} ${x} ${from.y - 6}V${end + 6}Q${x} ${end} ${x - 6} ${end}H${edge}`
     lines.push({ d, step: from.step + 1, ask: from.ask, color: from.color })
   })
