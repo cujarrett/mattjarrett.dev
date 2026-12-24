@@ -3,28 +3,27 @@
   margin-top: 24px;
 }
 
-/* Launchpad's own sandbox invite: no fill, and a gradient border that keeps running. */
+/* The same button as Launchpad: a blue pill with a gradient border that keeps running. */
 .sandbox-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
   padding: 0.8rem 2.25rem;
-  border: 2px solid transparent;
-  border-radius: 6px;
-  background: transparent;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: #4a82ff;
   background-clip: padding-box;
-  color: #e2e8f0;
+  color: #161a21;
   font-size: 1.05rem;
   font-weight: 700;
-  transition: color 0.2s;
+  line-height: 1.5;
 }
 
 .sandbox-btn::before {
   content: '';
   position: absolute;
-  inset: -2px;
-  padding: 2px;
+  inset: -3px;
+  padding: 3px;
   border-radius: inherit;
   background: linear-gradient(90deg, #7c3aed, #a78bfa, #38bdf8, #7c3aed);
   background-size: 300% 100%;
@@ -43,12 +42,14 @@
 }
 
 .sandbox-btn:hover {
-  color: #c4b5fd;
+  background: #6b99ff;
+  background-clip: padding-box;
+  text-decoration: none;
 }
 
 .sandbox-btn:hover::before {
-  inset: -4px;
-  padding: 4px;
+  inset: -5px;
+  padding: 5px;
 }
 
 @keyframes border-run {
