@@ -37,13 +37,13 @@ import {
       }
       .bracket path {
         fill: none;
-        stroke: var(--mark-bracket, #6366f1);
+        stroke: var(--mark-bracket, #8fff00);
         stroke-width: 6;
         stroke-linecap: round;
         stroke-linejoin: round;
       }
       .arrow {
-        fill: var(--mark-arrow, #c7d2fe);
+        fill: var(--mark-arrow, #ffffff);
       }
 
       /* Brackets draw themselves, then the payload lifts into the gap. */

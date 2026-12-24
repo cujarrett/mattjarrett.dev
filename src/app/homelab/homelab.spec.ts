@@ -184,7 +184,7 @@ describe('Platform', () => {
     )
     const text = el.textContent
     expect(text).toContain('Locked down.')
-    expect(text).toContain('Carry less.')
+    expect(text).toContain('Just code.')
   })
 
   it('draws a line to everything made, and one back to the API from each thing it uses', () => {

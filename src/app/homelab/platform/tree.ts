@@ -1,78 +1,80 @@
-// One color per thing, the same in the bars and the tree.
-const COLORS: Record<string, string> = {
-  'Web app': '#19e0e6',
-  API: '#ff2ec4',
-  'SQL database': '#4a82ff',
-  'NoSQL table': '#ffd500',
-  'Storage bucket': '#ff9d0a',
-  'Event topic': '#ff3b4a',
-  Workflows: '#9b5cff',
-}
-
-export const colorOf = (name: string) => COLORS[name] ?? '#ffffff'
+// One color per type of thing, the same as the demo app's tiles. Plain parts have none.
+type Type = 'app' | 'data' | 'workflow' | 'security' | 'watch' | 'platform'
 
 interface Ask {
   name: string
+  type: Type
   // The things worth naming. The headline carries the full count.
   makes: Thing[]
 }
 
 interface Thing {
   name: string
-  // What a builder never asked for and gets anyway. Highlighted.
-  magic?: boolean
+  type?: Type
   // What it leads to in turn.
   then?: Thing
   // Its connection details go back to the API that uses it.
   binds?: boolean
 }
 
-const MESH: Thing = { name: 'Service mesh config', magic: true }
-const BINDINGS: Thing = { name: 'Service bindings', magic: true }
+const MESH: Thing = { name: 'Service mesh mTLS', type: 'security' }
+const BINDINGS: Thing = { name: 'Service bindings', type: 'platform' }
 // The API's own access to this one database, table, bucket or namespace.
 // A password in the rack and an IAM role in AWS, so it is named for what it does.
-const ACCESS: Thing = { name: 'Scoped access', magic: true, binds: true }
+const ACCESS: Thing = { name: 'Scoped access', type: 'security', binds: true }
 
 // The files in the sandbox demo.
 // Names are what an app talks to, so they hold on private and public cloud alike.
 const ASKS: Ask[] = [
   {
-    name: 'Web app',
+    name: 'Website',
+    type: 'app',
     makes: [
       { name: 'Deployment', then: { name: 'Pod' } },
-      { name: 'HTTPS route', then: { name: 'Rate limit', magic: true } },
+      { name: 'Public URL', then: { name: 'Rate limit', type: 'security' } },
       MESH,
     ],
   },
   {
     name: 'API',
+    type: 'app',
     makes: [
-      { name: 'Deployment', then: { name: 'Pod', then: { name: 'App metrics', magic: true } } },
-      { name: 'SPIFFE identity', magic: true, then: { name: '1-hour AWS keys', magic: true } },
-      { name: 'Entra app roles', magic: true },
-      { name: 'Redis cache', then: BINDINGS },
+      { name: 'Deployment', then: { name: 'Pod', then: { name: 'App metrics', type: 'watch' } } },
+      {
+        name: 'SPIFFE identity',
+        type: 'security',
+        then: { name: '1-hour AWS keys', type: 'security' },
+      },
+      { name: 'Entra app roles', type: 'security' },
+      { name: 'Redis cache', type: 'data', then: BINDINGS },
       MESH,
     ],
   },
   {
     name: 'SQL database',
+    type: 'data',
     makes: [{ name: 'Postgres', then: ACCESS }],
   },
-  { name: 'NoSQL table', makes: [{ name: 'DynamoDB table', then: ACCESS }] },
-  { name: 'Storage bucket', makes: [{ name: 'S3 bucket', then: ACCESS }] },
+  { name: 'NoSQL database', type: 'data', makes: [{ name: 'DynamoDB table', then: ACCESS }] },
+  { name: 'Object storage', type: 'data', makes: [{ name: 'S3 bucket', then: ACCESS }] },
   {
     name: 'Event topic',
+    type: 'workflow',
     makes: [{ name: 'NATS stream', then: { name: 'Consumer', binds: true } }],
   },
-  { name: 'Workflows', makes: [{ name: 'Temporal namespace', then: ACCESS }] },
+  {
+    name: 'Workflow space',
+    type: 'workflow',
+    makes: [{ name: 'Temporal namespace', then: ACCESS }],
+  },
 ]
 
 export interface Box {
   name: string
-  color: string
+  type?: Type
   // Which ask it grows from, counted from the top. Staggers the light.
   ask: number
-  kind: 'root' | 'ask' | 'thing' | 'magic'
+  kind: 'root' | 'ask' | 'thing'
   // Steps from the ask. Sets when it shows.
   step: number
   x: number
@@ -98,24 +100,23 @@ interface Line {
   d: string
   step: number
   ask: number
-  color: string
 }
 
 const ROOT_WIDTH = 96
-const ROOT_COLOR = '#c8ff2e'
 
-const ASK_WIDTH = 120
+const ASK_WIDTH = 132
 const ROW = 31
 // Air between one ask's limbs and the next.
 const AIR = 16
-const LANE = 10
+// How far right of the API's box the lines back to it meet.
+const JOIN = 20
 
 // Left edge and width of each step after the ask.
 type Steps = { x: number; w: number }[]
 const WIDE: Steps = [
-  { x: 156, w: 156 },
-  { x: 332, w: 124 },
-  { x: 476, w: 108 },
+  { x: 168, w: 156 },
+  { x: 344, w: 124 },
+  { x: 488, w: 108 },
 ]
 // A phone has room for two steps, so a third goes on the line below.
 const PHONE: Steps = [
@@ -147,7 +148,6 @@ export function wide(): Tree {
       d: `M${ROOT_WIDTH} ${y}C${bend} ${y} ${bend} ${a.y} ${dx} ${a.y}`,
       step: 1,
       ask: a.ask,
-      color: a.color,
     })),
     dx,
     dy: 0,
@@ -172,7 +172,7 @@ export function phone(): Tree {
       .filter((b) => b.kind === 'ask')
       .map((a) => {
         const y = a.y + dy
-        return { d: `M8 27V${y - 6}Q8 ${y} 14 ${y}H${dx}`, step: 1, ask: a.ask, color: a.color }
+        return { d: `M8 27V${y - 6}Q8 ${y} 14 ${y}H${dx}`, step: 1, ask: a.ask }
       }),
     dx,
     dy,
@@ -182,7 +182,6 @@ export function phone(): Tree {
 function root(y: number): Box {
   return {
     name: 'Your app',
-    color: ROOT_COLOR,
     ask: 0,
     kind: 'root',
     step: 0,
@@ -202,10 +201,9 @@ function draw(
   let y = 14
   for (const [index, ask] of ASKS.entries()) {
     const { ask: middle, first, limb } = place(ask, y)
-    const color = colorOf(ask.name)
     boxes.push({
       name: ask.name,
-      color,
+      type: ask.type,
       ask: index,
       kind: 'ask',
       step: 1,
@@ -215,27 +213,26 @@ function draw(
     })
     y = first
     for (const made of ask.makes) {
-      lines.push({ d: limb(y), step: 2, ask: index, color })
+      lines.push({ d: limb(y), step: 2, ask: index })
       let next: Thing | undefined = made
       for (let i = 0; next; i++, next = next.then) {
         const { x, w } = steps[Math.min(i, steps.length - 1)]
         const step = i + 2
         if (i >= steps.length) {
           y += ROW
-          lines.push({ d: `M${x + 12} ${y - ROW + 13}V${y - 13}`, step, ask: index, color })
+          lines.push({ d: `M${x + 12} ${y - ROW + 13}V${y - 13}`, step, ask: index })
         } else if (i) {
           lines.push({
             d: `M${steps[i - 1].x + steps[i - 1].w} ${y}H${x}`,
             step,
             ask: index,
-            color,
           })
         }
         const box: Box = {
           name: next.name,
-          color,
+          type: next.type,
           ask: index,
-          kind: next.magic ? 'magic' : 'thing',
+          kind: 'thing',
           step,
           x,
           y,
@@ -249,20 +246,16 @@ function draw(
     y += AIR
   }
 
-  // Everything the API uses comes back to it, each in its own lane so the lines never cross.
+  // Everything the API uses joins one line back to it, as on Launchpad's rollout map.
   const target = boxes.find((b) => b.name === BINDINGS.name)!
   const edge = target.x + target.w
-  const lane = (i: number) => edge + LANE * (i + 1)
-  binds.forEach((from, i) => {
-    const x = lane(i)
-    // Spread across the box's height, so every line lands on it however many there are.
-    const end =
-      target.y + ((binds.length - 1) / 2 - i) * Math.min(7, 18 / Math.max(1, binds.length - 1))
-    const d = `M${from.x + from.w} ${from.y}H${x - 6}Q${x} ${from.y} ${x} ${from.y - 6}V${end + 6}Q${x} ${end} ${x - 6} ${end}H${edge}`
-    lines.push({ d, step: from.step + 1, ask: from.ask, color: from.color })
-  })
+  const join = edge + JOIN
+  for (const from of binds) {
+    const d = `M${from.x + from.w} ${from.y}H${join - 8}Q${join} ${from.y} ${join} ${from.y - 8}V${target.y + 8}Q${join} ${target.y} ${join - 8} ${target.y}H${edge}`
+    lines.push({ d, step: from.step + 1, ask: from.ask })
+  }
 
   const last = steps[steps.length - 1]
-  const width = Math.max(last.x + last.w, lane(binds.length - 1) + 2)
+  const width = Math.max(last.x + last.w, join + 2)
   return { width, height: y - AIR - ROW + 14, boxes, lines }
 }

@@ -36,11 +36,11 @@ g {
 
 path {
   fill: none;
-  stroke: var(--c);
+  stroke: #7d8aa0;
 }
 
 .line {
-  stroke-width: 1.25;
+  stroke-width: 2;
   stroke-dasharray: 1;
   stroke-dashoffset: calc(1 - var(--shown));
 }
@@ -52,7 +52,6 @@ path {
   stroke-linecap: round;
   stroke-dasharray: 0.001 2;
   opacity: 0;
-  filter: drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 6px var(--c));
   animation: run 5s ease-in-out var(--at) infinite;
 }
 
@@ -72,9 +71,9 @@ path {
   }
 }
 
-.thing rect,
-.magic rect {
-  stroke: var(--c);
+.thing rect {
+  stroke: #ffffff;
+  stroke-width: 1.5;
   stroke-opacity: 0;
   animation: lit 5s ease-out calc(var(--at) + 0.6s) infinite;
 }
@@ -91,8 +90,7 @@ path {
 
 @media (prefers-reduced-motion: reduce) {
   .light,
-  .thing rect,
-  .magic rect {
+  .thing rect {
     animation: none;
   }
 }
@@ -101,31 +99,44 @@ g {
   opacity: var(--shown);
 }
 
+/* The demo app's unlit tile, for parts with no type of their own. */
 rect {
-  fill: rgba(255, 255, 255, 0.09);
+  fill: var(--tile, #3a4453);
 }
 
 text {
   dominant-baseline: central;
-  fill: var(--hl-ink);
+  fill: var(--tile-text, #ffffff);
   font-family: var(--font-sans);
   font-size: 13px;
 }
 
-/* What a developer declares: solid, so it stands apart from what the platform makes. */
-.ask rect,
-.root rect {
-  fill: var(--c);
+.app {
+  --tile: #8fff00;
+  --tile-text: #161a21;
+}
+.data {
+  --tile: #10122b;
+}
+.workflow {
+  --tile: #ff2ec4;
+  --tile-text: #161a21;
+}
+.security {
+  --tile: #4b22ff;
+}
+.watch {
+  --tile: #19e0e6;
+  --tile-text: #161a21;
+}
+.platform,
+.root {
+  --tile: #f7f3e3;
+  --tile-text: #161a21;
 }
 
+/* What a developer declares. */
 .ask text,
 .root text {
-  fill: #0c0d0f;
   font-weight: 700;
-}
-
-/* What a builder never asked for and gets anyway. */
-.magic text {
-  fill: var(--c);
-  font-weight: 600;
 }
