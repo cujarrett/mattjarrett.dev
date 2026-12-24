@@ -169,7 +169,7 @@ describe('Cluster', () => {
 })
 
 describe('Platform', () => {
-  it('counts up to the build time, then says it is secure and simple', async () => {
+  it('counts up to the build time, then says it is secure and connected', async () => {
     // happy-dom never reports the number on screen, so it counts up at once.
     vi.stubGlobal('IntersectionObserver', undefined)
     const fixture = await mount(Platform)
@@ -184,7 +184,7 @@ describe('Platform', () => {
     )
     const text = el.textContent
     expect(text).toContain('Locked down.')
-    expect(text).toContain('Just code.')
+    expect(text).toContain('All connected.')
   })
 
   it('draws a line to everything made, and one back to the API from each thing it uses', () => {
