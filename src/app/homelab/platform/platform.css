@@ -2,9 +2,9 @@
   display: block;
 }
 
-/* Launchpad's own background and lime, so the section and the app it links to look like one product. */
+/* Launchpad's own background and blue, so the section and the app it links to look like one product. */
 .platform {
-  --accent: #8fff00;
+  --accent: #4a82ff;
   padding-block: var(--section-y) var(--section-end);
   color: var(--hl-ink);
   font-family: var(--font-sans);
@@ -93,10 +93,6 @@
 }
 
 /* Speed leads, so its number is the biggest thing here. */
-.speed .claim {
-  font-size: 32px;
-}
-
 .speed .claim b {
   display: inline-block;
   min-width: 1.2ch;

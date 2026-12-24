@@ -35,7 +35,7 @@ export const posts: PostMeta[] = [
     title: 'My Bookshelf Developer Platform',
     description: 'A Kubernetes cluster on a bookshelf turned into a platform other people can use.',
     date: '2026-05-28',
-    theme: '#8fff00',
+    theme: '#4a82ff',
     second: '#ff2ec4',
     imageAlt:
       'Close-up of a small rack: a screen showing Grafana request counts above a Netgear switch cabled to four labelled Raspberry Pis.',

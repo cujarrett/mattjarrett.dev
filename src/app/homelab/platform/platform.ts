@@ -55,7 +55,7 @@ export class Platform {
   })
 
   // The number on screen. It counts up from zero the first time it scrolls into view.
-  // Until the build time loads, or if it never does, it says "<1 minute".
+  // Until the build time loads, or if it never does, it says "Under a minute.".
   protected readonly shown = signal<number | null>(null)
   private readonly count = viewChild<ElementRef<HTMLElement>>('count')
   private readonly seen = signal(false)

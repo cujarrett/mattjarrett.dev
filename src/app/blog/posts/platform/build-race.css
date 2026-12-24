@@ -54,7 +54,7 @@ strong {
   font-variant-numeric: tabular-nums;
 }
 
-/* Cyan and pink are where the work runs. The post's lime marks the moment the app answers. */
+/* Cyan and pink are where the work runs. The post's blue marks the moment the app answers. */
 .pi {
   --c: #19e0e6;
 }
