@@ -4,3 +4,9 @@ if (/^[a-z]+-[a-z]+(-api)?\.mattjarrett\.dev$/.test(location.hostname)) {
   document.documentElement.classList.add('sandbox')
   document.title = 'This Launchpad demo has expired | Matt Jarrett'
 }
+
+// The page names what the visitor asked for. Odd or long addresses keep the words "this page".
+document.addEventListener('DOMContentLoaded', () => {
+  const wanted = location.hostname === 'mattjarrett.dev' ? location.pathname : location.hostname
+  if (/^[\w./-]{2,40}$/.test(wanted)) document.getElementById('wanted').textContent = wanted
+})
