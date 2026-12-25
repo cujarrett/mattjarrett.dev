@@ -130,8 +130,12 @@ export class Cluster {
     return [...groups].map(([name, vms]) => {
       const planes = vms.filter((vm) => vm.controlPlane).length
       const workers = vms.length - planes
+      // Linux reports a little less than each VM was given, so each VM rounds up to a whole GB.
+      const memoryGB = vms.reduce((sum, vm) => sum + Math.ceil(vm.memoryBytes / 2 ** 30), 0)
+      const cpus = vms.reduce((sum, vm) => sum + vm.cores, 0)
       return withLines({
         name,
+        size: `${memoryGB} GB RAM, ${cpus} CPUs`,
         shape: [
           planes && `${planes} control plane${planes === 1 ? '' : 's'}`,
           workers && `${workers} worker${workers === 1 ? '' : 's'}`,

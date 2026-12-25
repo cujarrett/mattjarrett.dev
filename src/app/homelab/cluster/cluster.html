@@ -63,7 +63,10 @@
       <div class="row">
         <div class="nm">
           <b>{{ n.name }}</b>
-          <span>{{ n.host ? n.installed + ', ' + n.cpus : n.shape }}</span>
+          <span>{{ n.host ? n.installed + ', ' + n.cpus : n.size }}</span>
+          @if (!n.host) {
+            <span>{{ n.shape }}</span>
+          }
         </div>
         <div class="metric">
           <div class="chart">
