@@ -2,9 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Page not found | Matt Jarrett</title>
+    <title>Nothing here | Matt Jarrett</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <script src="/unused-name.js"></script>
     <style>
       html {
         color-scheme: dark;
@@ -13,20 +15,55 @@
       body {
         min-height: 100dvh;
         margin: 0;
+        padding: 1.5rem;
+        box-sizing: border-box;
         display: grid;
         place-content: center;
         text-align: center;
         background: #262c36;
         color: #fff;
-        font-family: 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+        font:
+          1.25rem/1.5 'Open Sans',
+          'Helvetica Neue',
+          Arial,
+          sans-serif;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2.25rem, 8vw, 5rem);
+        line-height: 1.1;
+      }
+      p {
+        margin: 1rem 0 0;
       }
       a {
         color: #fff;
       }
+      .landed,
+      .sandbox .missing {
+        display: none;
+      }
+      .sandbox .landed {
+        display: block;
+      }
     </style>
   </head>
+  <!-- Every unused mattjarrett.dev name shows this page too, so links carry the full address. -->
   <body>
-    <h1>Page not found</h1>
-    <p><a href="/">Home</a> or <a href="/blog/">the blog</a></p>
+    <main class="missing">
+      <h1>Nothing here.</h1>
+      <p>You're not the <a href="https://jerks.mattjarrett.dev/">first to look</a>.</p>
+      <p>
+        <a href="https://mattjarrett.dev/">Home</a> or
+        <a href="https://mattjarrett.dev/blog/">the blog</a>
+      </p>
+    </main>
+    <main class="landed">
+      <h1>This one already landed.</h1>
+      <p>
+        Sandboxes only fly for 10 minutes.
+        <a href="https://launchpad.mattjarrett.dev/">Launch another</a>.
+      </p>
+    </main>
   </body>
 </html>
