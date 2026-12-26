@@ -93,9 +93,7 @@ function placeBoxes(boxes: Record<string, { top?: number; left?: number; width?:
 describe('Homelab', () => {
   it('renders the section with the cluster in it', async () => {
     const el = await render(Homelab)
-    expect(el.querySelector('#homelab h1')?.textContent).toContain(
-      'My Bookshelf Kubernetes Homelab',
-    )
+    expect(el.querySelector('#homelab h1')?.textContent).toContain('My Kubernetes Homelab')
     expect(el.querySelector('app-cluster')).toBeTruthy()
   })
 })
