@@ -3,7 +3,7 @@
 
 export type Health = 'good' | 'warn' | 'crit'
 
-// Same thresholds as the homelab Grafana dashboards.
+// Colours a value by the limits the caller passes in.
 export function health(value: number, warn: number, crit: number): Health {
   return value >= crit ? 'crit' : value >= warn ? 'warn' : 'good'
 }

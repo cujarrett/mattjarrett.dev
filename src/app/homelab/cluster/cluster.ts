@@ -66,8 +66,9 @@ export class Cluster {
   private readonly now = signal(Date.now())
   // Sample index under the pointer, shared by every chart so they scrub together.
   protected readonly cursor = signal<number | null>(null)
-  // CPU and memory percent. Yellow from 80, red from 90.
-  protected readonly limits: Limits = { warn: 80, crit: 90 }
+  // CPU and memory percent. Yellow from 90, where the cluster's memory alert fires. Red from 95.
+  // A host sits near 88 when its VMs use all the memory they were given.
+  protected readonly limits: Limits = { warn: 90, crit: 95 }
 
   protected readonly summary = computed(() => {
     const d = this.data()

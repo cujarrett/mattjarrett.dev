@@ -108,9 +108,9 @@ describe('Cluster', () => {
     expect(values[1]).toMatch(/^\d+days?$/)
   })
 
-  it('colours a busy node by the dashboard thresholds', async () => {
+  it('colours a busy node yellow at 90%', async () => {
     const el = await render(Cluster)
-    expect(el.querySelector('.metric .v')?.className).toContain('crit')
+    expect(el.querySelector('.metric .v')?.className).toContain('warn')
   })
 
   it('shows one row per cluster, with its size, control planes and workers', async () => {
