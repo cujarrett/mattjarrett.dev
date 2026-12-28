@@ -136,7 +136,7 @@ export class Cluster {
       const cpus = vms.reduce((sum, vm) => sum + vm.cores, 0)
       return withLines({
         name,
-        size: `${memoryGB} GB RAM, ${cpus} CPUs`,
+        size: `${memoryGB} GB RAM, ${cpus} vCPUs`,
         shape: [
           planes && `${planes} control plane${planes === 1 ? '' : 's'}`,
           workers && `${workers} worker${workers === 1 ? '' : 's'}`,

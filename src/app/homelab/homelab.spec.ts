@@ -136,7 +136,7 @@ describe('Cluster', () => {
       ...el.querySelectorAll('.side .nodes')[1].querySelectorAll('.row:not(.head):not(.axis)'),
     ]
     expect(rows.map((r) => r.querySelector('b')?.textContent)).toEqual(['prod-a', 'fleet-hub'])
-    expect(rows[0].textContent).toContain('48 GB RAM, 12 CPUs')
+    expect(rows[0].textContent).toContain('48 GB RAM, 12 vCPUs')
     expect(rows[0].textContent).toContain('1 control plane, 2 workers')
     expect(rows[0].querySelector('.temp')?.textContent).toBe('119')
   })
