@@ -15,6 +15,7 @@ function shuffle<T>(array: T[]): T[] {
 
 interface Project {
   title: string
+  // One line on hover, so 40 characters at most.
   description: string
   url: string
   img: string
@@ -34,7 +35,7 @@ export class Portfolio {
   protected readonly projects = shuffle<Project>([
     {
       title: 'js-pollock',
-      description: 'Can computers make art? My daughter asked, so we found out',
+      description: 'My daughter asked if computers make art',
       url: 'https://jspollock.mattjarrett.dev',
       img: 'portfolio/js-pollock.png',
     },
@@ -52,31 +53,31 @@ export class Portfolio {
     },
     {
       title: 'my-vinyl',
-      description: 'Discogs vinyl collection search, defaults to my collection',
+      description: 'Search any Discogs vinyl collection',
       url: 'https://myvinyl.mattjarrett.dev',
       img: 'portfolio/my-vinyl.png',
     },
     {
       title: 'Go Template in YAML',
-      description: 'YAML sees {{ }} and shrugs. This VS Code extension colors it in.',
+      description: 'Colors in the {{ }} that YAML ignores',
       url: 'https://marketplace.visualstudio.com/items?itemName=cujarrett.gotemplate-yaml',
       img: 'portfolio/gotemplate-yaml.png',
     },
     {
       title: 'Launchpad',
-      description: 'You declare what you want. The platform puts it in the air.',
+      description: 'Declare it. The platform launches it.',
       url: 'https://launchpad.mattjarrett.dev/',
       img: 'portfolio/launchpad.png',
     },
     {
       title: 'Jerks',
-      description: 'A live map of everyone trying to break into my homelab',
+      description: 'Everyone trying to break into my homelab',
       url: 'https://jerks.mattjarrett.dev',
       img: 'portfolio/jerks.png',
     },
     {
       title: 'Round Trip',
-      description: 'Press a button and follow the request to my homelab and back',
+      description: 'Follow a click to my homelab and back',
       url: 'https://roundtrip.mattjarrett.dev',
       img: 'portfolio/roundtrip.png',
     },

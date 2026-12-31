@@ -34,6 +34,12 @@ describe('Portfolio', () => {
     }
   })
 
+  it('each description should fit on one line', () => {
+    for (const project of component['projects']) {
+      expect(project.description.length, project.title).toBeLessThanOrEqual(40)
+    }
+  })
+
   it('should render a card for each project', () => {
     const cards = fixture.nativeElement.querySelectorAll('#portfolio .portfolio-item')
     expect(cards.length).toBe(component['projects'].length)
