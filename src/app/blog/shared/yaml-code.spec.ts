@@ -1,11 +1,12 @@
-import { yamlTokens } from './yaml-code'
+import { TestBed } from '@angular/core/testing'
+import { YamlCode, yamlTokens } from './yaml-code'
 
 describe('yamlTokens', () => {
   it('colours a key and its string value', () => {
     expect(yamlTokens('  kind: Spa')).toEqual([
       { kind: 'plain', text: '  ' },
       { kind: 'key', text: 'kind' },
-      { kind: 'plain', text: ': ' },
+      { kind: 'mark', text: ': ' },
       { kind: 'string', text: 'Spa' },
     ])
   })
@@ -16,7 +17,7 @@ describe('yamlTokens', () => {
   })
 
   it('marks a list dash', () => {
-    expect(yamlTokens('- path: /api/')[0]).toEqual({ kind: 'dash', text: '- ' })
+    expect(yamlTokens('- path: /api/')[0]).toEqual({ kind: 'mark', text: '- ' })
   })
 
   it('keeps a comment line whole', () => {
@@ -25,5 +26,16 @@ describe('yamlTokens', () => {
 
   it('returns nothing for a blank line', () => {
     expect(yamlTokens('')).toEqual([])
+  })
+})
+
+describe('YamlCode', () => {
+  it('marks only the values it was given', () => {
+    const fixture = TestBed.createComponent(YamlCode)
+    fixture.componentRef.setInput('code', 'topicRef:\n  name: home-appliances\n  kind: Topic')
+    fixture.componentRef.setInput('names', { 'home-appliances': 'workflow' })
+    fixture.detectChanges()
+    const tags = [...fixture.nativeElement.querySelectorAll('.tag')] as HTMLElement[]
+    expect(tags.map((tag) => tag.textContent)).toEqual(['home-appliances'])
   })
 })

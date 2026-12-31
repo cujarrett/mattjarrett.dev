@@ -1,0 +1,22 @@
+<figure [class.packed]="packed()">
+  @for (file of files(); track file.name) {
+    <div class="row">
+      <div [class]="'file type-' + file.type">
+        <p class="name">{{ file.name }}</p>
+        <app-yaml-code [code]="file.code" [names]="names()" />
+      </div>
+      <div class="groups">
+        @for (group of file.makes; track group.name) {
+          <p class="group">{{ group.name }}</p>
+          <ul [class]="'type-' + group.type">
+            @for (piece of group.pieces; track piece.name) {
+              <li>
+                {{ piece.name }}<span>{{ piece.kind }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+</figure>

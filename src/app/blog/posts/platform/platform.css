@@ -1,16 +1,40 @@
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+.ask {
+  margin-bottom: 2rem;
+  color: var(--color-ink);
+  font-size: clamp(2rem, 4.5vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-align: center;
 }
 
-@media (max-width: 40rem) {
-  .gallery {
-    grid-template-columns: 1fr;
-  }
+.ask b {
+  display: block;
+  text-wrap: balance;
+  color: var(--color-s1);
 }
 
-/* The heading holds a bare URL, which is wider than a phone unless it may break. */
-h3 a {
-  overflow-wrap: anywhere;
+/* The invitation to Launchpad. It stands alone, and only the button is blue. */
+.try {
+  text-align: center;
+}
+
+.try h3 {
+  margin: 0;
+  font-size: clamp(2rem, 4.5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.try span {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--type-app);
+  font-size: clamp(3.25rem, 8vw, 7rem);
+  letter-spacing: -0.04em;
+}
+
+.try p {
+  margin: 1.5rem 0 0;
 }

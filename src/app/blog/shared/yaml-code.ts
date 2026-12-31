@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 
 export interface YamlToken {
-  kind: 'plain' | 'key' | 'string' | 'constant' | 'dash' | 'comment'
+  kind: 'plain' | 'key' | 'string' | 'constant' | 'mark' | 'comment'
   text: string
 }
 
@@ -15,42 +15,51 @@ export function yamlTokens(line: string): YamlToken[] {
   const [, indent, dash = '', key = '', colon = '', gap, value] = LINE.exec(line) ?? []
   const tokens: YamlToken[] = [
     { kind: 'plain', text: indent },
-    { kind: 'dash', text: dash },
+    { kind: 'mark', text: dash },
     { kind: 'key', text: key },
-    { kind: 'plain', text: colon + gap },
+    { kind: 'mark', text: colon + gap },
     { kind: CONSTANT.test(value) ? 'constant' : 'string', text: value },
   ]
   return tokens.filter((token) => token.text)
 }
 
-// The same loud colours as the posts.
+// The colours of my VS Code theme, Between Stars. Comments are a shade lighter, to stay readable.
 @Component({
   selector: 'app-yaml-code',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<pre><code>@for (line of lines(); track $index) {@for (token of line; track $index) {<span [class]="token.kind">{{ token.text }}</span>}{{ '
+  template: `<pre><code>@for (line of lines(); track $index) {@for (token of line; track $index) {<span [class]="names()[token.text] ? 'tag type-' + names()[token.text] : token.kind">{{ token.text }}</span>}{{ '
 ' }}}</code></pre>`,
   styles: `
     :host {
       display: block;
     }
     .key {
-      color: #19e0e6;
+      color: #8be9fd;
     }
     .string {
-      color: #c8ff2e;
+      color: #27ffd4;
     }
     .constant {
-      color: #ff9d0a;
+      color: #f2ff7a;
     }
-    .dash {
-      color: #ff2ec4;
+    .mark {
+      color: #ff79c6;
     }
     .comment {
       color: #8191c2;
+    }
+    .tag {
+      padding: 0.1em 0.3em;
+      border-radius: 3px;
+      background: var(--tile);
+      color: var(--tile-text);
+      font-weight: 700;
     }
   `,
 })
 export class YamlCode {
   readonly code = input.required<string>()
+  // Values to mark, each with its type, so the same name stands out in every file that uses it.
+  readonly names = input<Record<string, string>>({})
   protected readonly lines = computed(() => this.code().trim().split('\n').map(yamlTokens))
 }

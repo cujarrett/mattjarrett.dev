@@ -49,22 +49,30 @@
     duration. Prometheus scrapes it. Grafana visualizes it.
   </p>
   <p>Physical pump → events → durable stream → metrics → dashboard.</p>
-  <app-pump-run class="wide" />
+  <ol class="path full">
+    <li class="type-network">
+      <span>Outlet</span><b>Shelly PM Mini</b><span>A $10 power meter</span>
+    </li>
+    <li class="type-app">
+      <span>Api</span><b>sump-pump-bridge</b><span>Spots the start and stop</span>
+    </li>
+    <li class="type-workflow">
+      <span>Topic</span><b>home-appliances</b><span>Keeps events 30 days</span>
+    </li>
+    <li class="type-workflow">
+      <span>Subscription</span><b>sump-pump-monitor</b><span>Picks out the pump</span>
+    </li>
+    <li class="type-app"><span>Api</span><b>sump-pump-consumer</b><span>Counts the runs</span></li>
+    <li class="type-watch"><span>Metrics</span><b>Prometheus</b><span>Stores the numbers</span></li>
+    <li class="type-watch"><span>Dashboard</span><b>Grafana</b><span>Draws the charts</span></li>
+  </ol>
   <hr />
   <h3 id="the-manifests">The Manifests</h3>
-  <p>An <code>Api</code> declares a service and wires it to the platform:</p>
-  <app-yaml-code [code]="api" />
-  <div class="side">
-    <div>
-      <p>A <code>Topic</code> declares the stream:</p>
-      <app-yaml-code [code]="topic" />
-    </div>
-    <div>
-      <p>A <code>Subscription</code> wires a durable consumer to it:</p>
-      <app-yaml-code [code]="subscription" />
-    </div>
-  </div>
-  <p>The sump pump integration is four manifests and a commit.</p>
+  <p>
+    The sump pump integration is four manifests and a commit. Each file is one box from the flow,
+    shown with everything the platform makes from it. The highlighted names wire them together.
+  </p>
+  <app-unpack class="full" [files]="files" [names]="wiring" />
   <hr />
   <h3 id="up-and-running">Up and Running</h3>
   <p>
