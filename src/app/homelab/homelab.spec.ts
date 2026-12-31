@@ -108,6 +108,27 @@ describe('Cluster', () => {
     expect(values[1]).toMatch(/^\d+days?$/)
   })
 
+  it('counts hours for the first day after an outage, then days', async () => {
+    const hoursAgo = (n: number) => Math.floor(Date.now() / 1000) - n * 3600
+    const yesterday = new Date()
+    yesterday.setDate(yesterday.getDate() - 1)
+    const spy = vi.spyOn(fakeStats, 'cluster').mockResolvedValue({
+      data: {
+        ...cluster,
+        lastPowerOutage: yesterday.toLocaleDateString('en-CA'),
+        powerOutageHour: hoursAgo(24),
+        lastInternetOutage: new Date().toLocaleDateString('en-CA'),
+        internetOutageHour: hoursAgo(5),
+      },
+      at: Date.now(),
+    })
+    const el = await render(Cluster)
+    spy.mockRestore()
+    const values = [...el.querySelectorAll('.stat .value')].map((v) => v.textContent?.trim())
+    expect(values[1]).toBe('1day')
+    expect(values[2]).toBe('5hours')
+  })
+
   it('colours a busy node yellow at 90%', async () => {
     const el = await render(Cluster)
     expect(el.querySelector('.metric .v')?.className).toContain('warn')

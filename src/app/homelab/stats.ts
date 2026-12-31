@@ -7,6 +7,9 @@ export interface ClusterStats {
   availability30d: number | null
   lastPowerOutage: string | null
   lastInternetOutage: string | null
+  // Unix time of the clock hour the outage fell in. Set only for the first 24 hours.
+  powerOutageHour?: number | null
+  internetOutageHour?: number | null
   // Set only when no outage is on record: the first day the archive watched for one.
   powerWatchedSince?: string | null
   internetWatchedSince?: string | null

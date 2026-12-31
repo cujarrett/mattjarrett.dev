@@ -74,9 +74,13 @@ export class Cluster {
     const d = this.data()
     if (!d) return null
     const today = new Date(this.now())
-    // The API reports outages to the day, so the streak counts whole days.
+    // The streak counts clock hours for the first 24, then whole days.
     // With no outage on record, the streak is at least as long as the archive has watched.
-    const streak = (last: string | null, watchedSince?: string | null) => {
+    const streak = (last: string | null, hour?: number | null, watchedSince?: string | null) => {
+      if (hour) {
+        const hours = Math.max(0, Math.floor((this.now() / 1000 - hour) / 3600))
+        if (hours < 24) return { value: `${hours}`, unit: hours === 1 ? 'hour' : 'hours' }
+      }
       const date = last ?? watchedSince
       if (!date) return { value: '–', unit: 'days' }
       const days = daysSince(date, today)
@@ -85,8 +89,8 @@ export class Cluster {
     return {
       // Already truncated by the API, so a month never rounds up.
       availability: d.availability30d === null ? '–' : `${d.availability30d.toFixed(4)}%`,
-      power: streak(d.lastPowerOutage, d.powerWatchedSince),
-      internet: streak(d.lastInternetOutage, d.internetWatchedSince),
+      power: streak(d.lastPowerOutage, d.powerOutageHour, d.powerWatchedSince),
+      internet: streak(d.lastInternetOutage, d.internetOutageHour, d.internetWatchedSince),
       pods: d.pods,
       apps: d.apps,
     }
