@@ -9,11 +9,12 @@ import {
   inject,
   signal,
 } from '@angular/core'
-import { DOCUMENT, NgTemplateOutlet, isPlatformBrowser } from '@angular/common'
+import { DOCUMENT, isPlatformBrowser } from '@angular/common'
 import { ClusterRange, ClusterStats, Stats } from '../stats'
 import { LiveSource } from '../live-source'
-import { daysSince, health, interval, last, stampOf, timeTicks } from '../charts'
-import { Limits, Line, Trace } from './trace'
+import { daysSince, health, last, niceTicks, spanOf, stampOf, timeTicks } from '../charts'
+import { Reveal } from '../../shared/reveal'
+import { Trace } from './trace'
 
 // A VM's cluster: its name up to the part that names its role.
 // Talos and Cluster API both name VMs <cluster>-<role>-<n>.
@@ -21,13 +22,17 @@ export function clusterOf(vm: string): string {
   return vm.replace(/-(control-plane|controlplane|cp|worker|workers|md-\d+)(-.*)?$/, '')
 }
 
-function withLines<T extends { cpu: (number | null)[]; mem: (number | null)[] }>(row: T) {
-  return {
-    ...row,
-    cpuLines: [{ values: row.cpu }] satisfies Line[],
-    memLines: [{ values: row.mem }] satisfies Line[],
-  }
-}
+// The same colors as the Homelab dashboard: lime machines, then one color per cluster.
+const HOST = '#8fff00'
+const CLUSTERS = ['#4a82ff', '#ff2ec4', '#19e0e6', '#f2f2ec']
+const TEMPERATURE = '#ff7a00'
+
+// Yellow from warn, red from crit, where the chart draws its limit line.
+// Percent: 90 is where the cluster's memory alert fires. A host sits near 88 when its VMs use all
+// the memory they were given.
+const PERCENT = { warn: 90, crit: 95, show: (v: number) => `${Math.round(v)}%` }
+const DEGREES = { warn: 80, crit: 90, show: (v: number) => `${v.toFixed(1)}°C` }
+const PERCENT_AXIS = { span: { lo: 0, hi: 100 }, ticks: [0, 50, 100] }
 
 // A weighted average at each sample. Gaps in one VM leave the others to carry it.
 function blend(series: { values: (number | null)[]; weight: number }[]): (number | null)[] {
@@ -47,7 +52,7 @@ function blend(series: { values: (number | null)[]; weight: number }[]): (number
 
 @Component({
   selector: 'app-cluster',
-  imports: [LiveSource, NgTemplateOutlet, Trace],
+  imports: [LiveSource, Reveal, Trace],
   templateUrl: './cluster.html',
   styleUrl: './cluster.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,9 +71,6 @@ export class Cluster {
   private readonly now = signal(Date.now())
   // Sample index under the pointer, shared by every chart so they scrub together.
   protected readonly cursor = signal<number | null>(null)
-  // CPU and memory percent. Yellow from 90, where the cluster's memory alert fires. Red from 95.
-  // A host sits near 88 when its VMs use all the memory they were given.
-  protected readonly limits: Limits = { warn: 90, crit: 95 }
 
   protected readonly summary = computed(() => {
     const d = this.data()
@@ -91,67 +93,89 @@ export class Cluster {
       availability: d.availability30d === null ? '–' : `${d.availability30d.toFixed(4)}%`,
       power: streak(d.lastPowerOutage, d.powerOutageHour, d.powerWatchedSince),
       internet: streak(d.lastInternetOutage, d.internetOutageHour, d.internetWatchedSince),
-      pods: d.pods,
       apps: d.apps,
     }
   })
 
   private readonly machines = computed(() =>
     (this.data()?.perNode ?? []).map((n) => {
-      // host: a physical box that runs the cluster's VMs.
-      const role = { 'control-plane': 'Control', worker: 'Worker' }[n.role] ?? 'Host'
-      return {
-        name: n.name,
-        host: role === 'Host',
-        controlPlane: role === 'Control',
-        pods: n.pods,
-        // Installed memory comes in 8 GB sticks. Linux reports a little less than that.
-        installed: `${Math.ceil(n.memoryBytes / 2 ** 33) * 8} GB RAM`,
-        cpus: n.cores ? `${n.cores} CPUs` : 'runs the VMs',
-        cores: n.cores ?? 0,
-        memoryBytes: n.memoryBytes,
-        cpu: n.cpu,
-        mem: n.memory,
-        temperatureC: n.temperatureC,
-        temperature: n.temperature,
-      }
+      const host = n.role !== 'control-plane' && n.role !== 'worker'
+      // Linux reports a little less memory than a machine has. A physical one comes in 8 GB sticks,
+      // and a VM is given whole gigabytes.
+      const stick = host ? 8 : 1
+      const memory = Math.ceil(n.memoryBytes / 2 ** 30 / stick) * stick
+      const cpus = n.cores ? `, ${n.cores} ${host ? 'CPUs' : 'vCPUs'}` : ''
+      return { ...n, host, size: `${memory} GB RAM${cpus}` }
     }),
   )
 
-  protected readonly nodes = computed(() =>
-    this.machines()
-      .filter((n) => n.host)
-      .map(withLines),
-  )
+  protected readonly hosts = computed(() => this.machines().filter((n) => n.host))
 
-  // One row per cluster, so more clusters add rows, not panels.
-  // Its numbers blend its VMs, weighted by each VM's size.
-  protected readonly clusters = computed(() => {
-    const groups = new Map<string, ReturnType<typeof this.machines>>()
-    for (const vm of this.machines().filter((n) => !n.host)) {
-      const name = clusterOf(vm.name)
-      groups.set(name, [...(groups.get(name) ?? []), vm])
-    }
-    return [...groups].map(([name, vms]) => {
-      const planes = vms.filter((vm) => vm.controlPlane).length
-      const workers = vms.length - planes
-      // Linux reports a little less than each VM was given, so each VM rounds up to a whole GB.
-      const memoryGB = vms.reduce((sum, vm) => sum + Math.ceil(vm.memoryBytes / 2 ** 30), 0)
-      const cpus = vms.reduce((sum, vm) => sum + vm.cores, 0)
-      return withLines({
+  protected readonly vms = computed(() => {
+    const vms = this.machines()
+      .filter((n) => !n.host)
+      .map((n) => ({ ...n, cluster: clusterOf(n.name) }))
+    const clusters = [...new Set(vms.map((vm) => vm.cluster))]
+    return vms.map((vm) => ({
+      ...vm,
+      // Numbered only when the cluster has more than one of them.
+      label: vm.name
+        .slice(vm.cluster.length + 1)
+        .replace(
+          vms.filter((v) => v.cluster === vm.cluster && v.role === vm.role).length > 1
+            ? ''
+            : /-\d+$/,
+          '',
+        )
+        .replaceAll('-', ' '),
+      color: CLUSTERS[clusters.indexOf(vm.cluster) % CLUSTERS.length],
+      squares: Array.from({ length: vm.pods ?? 0 }),
+    }))
+  })
+
+  // One line per cluster. It blends the cluster's VMs, weighted by each VM's size.
+  private readonly clusters = computed(() => {
+    const vms = this.vms()
+    return [...new Set(vms.map((vm) => vm.cluster))].map((name) => {
+      const own = vms.filter((vm) => vm.cluster === name)
+      return {
         name,
-        size: `${memoryGB} GB RAM, ${cpus} vCPUs`,
-        shape: [
-          planes && `${planes} control plane${planes === 1 ? '' : 's'}`,
-          workers && `${workers} worker${workers === 1 ? '' : 's'}`,
-        ]
-          .filter(Boolean)
-          .join(', '),
-        pods: vms.reduce((sum, vm) => sum + (vm.pods ?? 0), 0),
-        cpu: blend(vms.map((vm) => ({ values: vm.cpu, weight: vm.cores || 1 }))),
-        mem: blend(vms.map((vm) => ({ values: vm.mem, weight: vm.memoryBytes }))),
-      })
+        color: own[0].color,
+        cpu: blend(own.map((vm) => ({ values: vm.cpu, weight: vm.cores || 1 }))),
+        memory: blend(own.map((vm) => ({ values: vm.memory, weight: vm.memoryBytes }))),
+      }
     })
+  })
+
+  protected readonly charts = computed(() => {
+    const hosts = this.hosts().map((h) => ({ ...h, color: HOST }))
+    const used = [...hosts, ...this.clusters()]
+    const line = (
+      { name, color }: { name: string; color: string },
+      values: (number | null)[],
+      scale: typeof PERCENT,
+    ) => ({ name, color, values, now: this.reading(values, scale) })
+    const { lo, hi } = spanOf(...hosts.map((h) => h.temperature))
+    return [
+      {
+        title: 'CPU',
+        lines: used.map((u) => line(u, u.cpu, PERCENT)),
+        axis: PERCENT_AXIS,
+        crit: PERCENT.crit,
+      },
+      {
+        title: 'Memory',
+        lines: used.map((u) => line(u, u.memory, PERCENT)),
+        axis: PERCENT_AXIS,
+        crit: PERCENT.crit,
+      },
+      {
+        title: 'CPU temperature',
+        lines: hosts.map((h) => line({ ...h, color: TEMPERATURE }, h.temperature, DEGREES)),
+        axis: niceTicks(lo, hi),
+        crit: DEGREES.crit,
+      },
+    ]
   })
 
   protected readonly ticks = computed(() => timeTicks(this.data()?.timestamps ?? []))
@@ -163,46 +187,21 @@ export class Cluster {
     return stampOf(times[i], times[1] - times[0])
   })
 
-  protected readonly details = computed(() => {
-    const times = this.data()?.timestamps ?? []
-    const source = 'from Prometheus on this rack'
-    return [times.length < 2 ? source : `${source}, a point every ${interval(times[1] - times[0])}`]
-  })
-
   // The number under the cursor, or the latest one when nothing is hovered.
-  private at(values: (number | null)[]): number | null {
+  private reading(values: (number | null)[], { warn, crit, show }: typeof PERCENT) {
     const i = this.cursor()
-    return i === null ? last(values) : (values[i] ?? null)
-  }
-
-  protected pct(values: (number | null)[]) {
-    const v = this.at(values)
-    if (v === null) return { text: '–', value: 0, health: 'good' as const }
-    return {
-      text: `${Math.round(v)}%`,
-      value: v,
-      health: health(v, this.limits.warn, this.limits.crit),
-    }
-  }
-
-  // The temperature under the cursor, or the current one when nothing is hovered.
-  protected degrees(n: { temperatureC: number | null; temperature: (number | null)[] }) {
-    const i = this.cursor()
-    const v = i === null ? n.temperatureC : (n.temperature[i] ?? null)
+    const v = i === null ? last(values) : (values[i] ?? null)
     if (v === null) return { text: '–', health: 'good' as const }
-    return { text: `${v.toFixed(1)}°C`, health: health(v, 80, 90) }
+    return { text: show(v), health: health(v, warn, crit) }
   }
 
   // Every range is kept once loaded, so switching shows numbers at once.
-  // at: when the API read the numbers. fetched: when this page last asked.
-  private readonly byRange = new Map<
-    ClusterRange,
-    { data: ClusterStats; at: number; fetched: number }
-  >()
+  private readonly byRange = this.stats.clusterKept
   private readonly loading = new Set<ClusterRange>()
 
   constructor() {
     const destroyRef = inject(DestroyRef)
+    this.showKept(this.range())
     afterNextRender(async () => {
       if (!isPlatformBrowser(this.platformId)) return
       await this.load('1d')
@@ -236,12 +235,17 @@ export class Cluster {
   protected setRange(range: ClusterRange) {
     this.range.set(range)
     this.cursor.set(null)
+    const kept = this.showKept(range)
+    if (!kept || Date.now() - kept.fetched >= 60_000) this.load(range)
+  }
+
+  private showKept(range: ClusterRange) {
     const kept = this.byRange.get(range)
     if (kept) {
       this.data.set(kept.data)
       this.updatedAt.set(kept.at)
     }
-    if (!kept || Date.now() - kept.fetched >= 60_000) this.load(range)
+    return kept
   }
 
   private async load(range: ClusterRange) {

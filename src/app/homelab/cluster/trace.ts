@@ -1,36 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
-import {
-  Span,
-  Tick,
-  Tone,
-  areaPoints,
-  health,
-  pointsOf,
-  sparkCoords,
-  spanOf,
-  thresholdStops,
-  yOf,
-} from '../charts'
+import { Span, Tick, areaPoints, pointsOf, sparkCoords, yOf } from '../charts'
 
 export interface Line {
   values: (number | null)[]
-  tone?: 's1' | 's2' | 's3' | 's4'
-}
-
-export interface Limits {
-  warn: number
-  crit: number
-}
-
-export interface YTick {
-  value: number
-  label: string
+  color: string
 }
 
 const HEIGHT = 44
-let nextId = 0
 
-// One time series: shaded line, faint grid, a dot on the latest sample, and a crosshair that
+// Lines over time: a faint grid, a dot on each latest sample, and a crosshair that
 // every trace on the page shares through the cursor index.
 @Component({
   selector: 'app-trace',
@@ -40,12 +18,12 @@ let nextId = 0
 })
 export class Trace {
   readonly lines = input.required<Line[]>()
-  // Colours the line by health. Without it each line keeps its own series colour.
-  readonly limits = input<Limits | null>(null)
-  // Pairs share one scale so they compare honestly. Without it the line uses its own low to high.
-  readonly span = input<Span | null>(null)
+  readonly span = input.required<Span>()
   readonly ticks = input<Tick[]>([])
-  readonly yTicks = input<YTick[]>([])
+  readonly yTicks = input<number[]>([])
+  // Where trouble starts. The red line shows only when it is inside the span.
+  readonly limit = input<number | null>(null)
+  readonly fill = input(false)
   // Sample index under the pointer, shared across traces. Null when nothing is hovered.
   readonly cursor = input<number | null>(null)
   readonly stamp = input('')
@@ -53,52 +31,33 @@ export class Trace {
 
   protected readonly height = HEIGHT
   protected readonly active = signal(false)
-  private readonly uid = `trace-${nextId++}`
 
-  private readonly scale = computed(
-    () => this.span() ?? spanOf(...this.lines().map((l) => l.values)),
-  )
-
-  protected readonly layers = computed(() => {
-    const scale = this.scale()
-    const limits = this.limits()
-    return this.lines().map((line, i) => {
-      const coords = sparkCoords(line.values, HEIGHT, scale)
+  protected readonly layers = computed(() =>
+    this.lines().map(({ values, color }) => {
+      const coords = sparkCoords(values, HEIGHT, this.span())
       const points = pointsOf(coords)
-      const tones: Tone[] = line.values.map((v) =>
-        limits && v !== null ? health(v, limits.warn, limits.crit) : (line.tone ?? 's1'),
-      )
-      const ys = coords.map((c, k) => (line.values[k] === null ? null : (c.y / HEIGHT) * 100))
-      let latest = -1
-      line.values.forEach((v, k) => {
-        if (v !== null) latest = k
-      })
+      const ys = coords.map((c, i) => (values[i] === null ? null : (c.y / HEIGHT) * 100))
+      const latest = ys.reduce<number>((at, y, i) => (y === null ? at : i), -1)
       return {
-        id: `${this.uid}-${i}`,
+        color,
         points,
         area: areaPoints(points, HEIGHT),
-        stops: limits
-          ? thresholdStops(scale, limits.warn, limits.crit, HEIGHT)
-          : [
-              { offset: 0, tone: line.tone ?? 's1' },
-              { offset: 1, tone: line.tone ?? 's1' },
-            ],
-        tones,
         ys,
-        head:
-          latest < 0 || coords.length === 0
-            ? null
-            : { x: coords[latest].x, y: ys[latest], tone: tones[latest] },
+        head: latest < 0 ? null : { x: coords[latest].x, y: ys[latest] },
       }
-    })
-  })
+    }),
+  )
 
-  protected readonly yAxis = computed(() => {
-    const scale = this.scale()
-    return this.yTicks().map((t) => {
-      const y = yOf(t.value, scale, HEIGHT)
-      return { y, top: (y / HEIGHT) * 100, label: t.label }
-    })
+  protected readonly yAxis = computed(() =>
+    this.yTicks().map((value) => {
+      const y = yOf(value, this.span(), HEIGHT)
+      return { value, y, top: (y / HEIGHT) * 100 }
+    }),
+  )
+
+  protected readonly limitY = computed(() => {
+    const limit = this.limit()
+    return limit === null || limit > this.span().hi ? null : yOf(limit, this.span(), HEIGHT)
   })
 
   protected readonly at = computed(() => {
@@ -108,8 +67,8 @@ export class Trace {
     return {
       x: (i / (n - 1)) * 100,
       marks: this.layers().flatMap((l) => {
-        const y = l.ys[i]
-        return y === null ? [] : [{ y, tone: l.tones[i] }]
+        const y = l.ys[i] ?? null
+        return y === null ? [] : [{ y, color: l.color }]
       }),
     }
   })

@@ -8,13 +8,13 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: 0.8rem 2.25rem;
+  padding: 0.76em 2.14em;
   border: 3px solid transparent;
   border-radius: 999px;
   background: #4a82ff;
   background-clip: padding-box;
   color: #161a21;
-  font-size: 1.05rem;
+  font-size: clamp(1.05rem, 1vw, 1.2rem);
   font-weight: 700;
   line-height: 1.5;
 }

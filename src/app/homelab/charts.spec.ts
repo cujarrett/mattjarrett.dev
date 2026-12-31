@@ -1,11 +1,9 @@
 import {
   ago,
-  thresholdStops,
   bytesPerSecond,
   daysSince,
   gibibytes,
   health,
-  interval,
   last,
   niceTicks,
   rateLabel,
@@ -75,15 +73,6 @@ describe('homelab chart helpers', () => {
     expect(gibibytes(8_454_602_752)).toBe(8)
   })
 
-  it('thresholdStops stays green below the warning line and turns where the line crosses it', () => {
-    expect(new Set(thresholdStops({ lo: 10, hi: 60 }, 70, 85).map((s) => s.offset))).toEqual(
-      new Set([0, 1]),
-    )
-    const stops = thresholdStops({ lo: 0, hi: 100 }, 70, 85)
-    const warn = stops.find((s) => s.tone === 'warn')!.offset
-    expect(warn).toBeCloseTo((30 - 3 - 0.85 * 24) / 30)
-  })
-
   it('sparkCoords gives one point per sample, with gaps at the low point', () => {
     expect(sparkCoords([10, null, 20], 30)).toEqual([
       { x: 0, y: 27 },
@@ -128,12 +117,6 @@ describe('homelab chart helpers', () => {
   it('stampOf shows minutes for close samples and just the hour for far apart ones', () => {
     expect(plain(stampOf(local(15, 22, 30), 1800))).toMatch(/^[A-Z][a-z]{2} 10:30 PM$/)
     expect(plain(stampOf(local(15, 21), 10_800))).toBe('Jul 15, 9 PM')
-  })
-
-  it('interval names the gap between samples', () => {
-    expect(interval(1800)).toBe('30 min')
-    expect(interval(10_800)).toBe('3 h')
-    expect(interval(43_200)).toBe('12 h')
   })
 
   it('niceTicks brackets the data with round numbers', () => {

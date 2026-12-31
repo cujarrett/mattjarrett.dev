@@ -25,9 +25,6 @@ export interface SourceLink {
   template: `
     <span class="dot" [class.down]="updatedAt() === null" aria-hidden="true"></span>
     <span>{{ status() }}</span>
-    @for (d of details(); track d) {
-      <span class="sep" aria-hidden="true">·</span><span>{{ d }}</span>
-    }
     @for (l of links(); track l.href) {
       <span class="sep" aria-hidden="true">·</span
       ><a [href]="l.href" target="_blank" rel="noopener noreferrer">{{ l.label }} ↗</a>
@@ -68,10 +65,10 @@ export interface SourceLink {
     }
     @keyframes pulse {
       from {
-        box-shadow: 0 0 0 0 rgba(31, 219, 92, 0.6);
+        box-shadow: 0 0 0 0 var(--hl-good);
       }
       to {
-        box-shadow: 0 0 0 8px rgba(31, 219, 92, 0);
+        box-shadow: 0 0 0 8px transparent;
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -85,7 +82,6 @@ export class LiveSource {
   // When this page last got an answer, in milliseconds. Null until the first one.
   readonly updatedAt = input<number | null>(null)
   readonly failed = input(false)
-  readonly details = input<string[]>([])
   readonly links = input<SourceLink[]>([])
 
   private readonly now = signal(Date.now())

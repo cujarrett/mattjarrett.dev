@@ -55,37 +55,6 @@ export function areaPoints(points: string, height = 30): string {
   return points ? `${points} 100,${height} 0,${height}` : ''
 }
 
-// Health colours for lines coloured by threshold, series colours for the rest.
-export type Tone = Health | 's1' | 's2' | 's3' | 's4'
-
-export interface Stop {
-  offset: number
-  tone: Tone
-}
-
-// Gradient stops that colour a sparkline by value, like Grafana's "from thresholds".
-// Uses the same scale and padding as sparkCoords, so the colour changes where the line crosses.
-export function thresholdStops(span: Span, warn: number, crit: number, height = 30): Stop[] {
-  if (span.hi === span.lo) {
-    const tone = health(span.lo, warn, crit)
-    return [
-      { offset: 0, tone },
-      { offset: 1, tone },
-    ]
-  }
-  const at = (v: number) => Math.min(1, Math.max(0, yOf(v, span, height) / height))
-  const c = at(crit)
-  const w = at(warn)
-  return [
-    { offset: 0, tone: 'crit' },
-    { offset: c, tone: 'crit' },
-    { offset: c, tone: 'warn' },
-    { offset: w, tone: 'warn' },
-    { offset: w, tone: 'good' },
-    { offset: 1, tone: 'good' },
-  ]
-}
-
 export interface Tick {
   left: number
   label: string
@@ -134,10 +103,6 @@ export function stampOf(seconds: number, stepSeconds: number): string {
       ? { weekday: 'short', hour: 'numeric', minute: '2-digit' }
       : { month: 'short', day: 'numeric', hour: 'numeric' },
   )
-}
-
-export function interval(seconds: number): string {
-  return seconds < 3600 ? `${Math.round(seconds / 60)} min` : `${Math.round(seconds / 3600)} h`
 }
 
 export interface Axis {

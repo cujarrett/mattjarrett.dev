@@ -3,7 +3,6 @@ import { provideRouter } from '@angular/router'
 import { AutomergeStats, ClusterStats, PlatformStats, Stats } from './stats'
 import { Cluster } from './cluster/cluster'
 import { Platform } from './platform/platform'
-import { phone, wide } from './platform/tree'
 import { Homelab } from './homelab'
 
 const cluster: ClusterStats = {
@@ -38,8 +37,9 @@ const platform: PlatformStats = {
     build: {
       totalSeconds: 41,
       steps: [
-        { name: 'Cache', where: 'pi', seconds: 0 },
-        { name: 'API running', where: 'app', seconds: 41 },
+        { name: 'Cache', kind: 'Cache', where: 'pi', seconds: 0 },
+        { name: 'API running', kind: 'Api', where: 'app', seconds: 41 },
+        { name: 'API', kind: 'Api', where: 'pi', seconds: 44 },
       ],
     },
   },
@@ -57,6 +57,7 @@ const automerge: AutomergeStats = {
 }
 
 const fakeStats = {
+  clusterKept: new Map(),
   cluster: () => Promise.resolve({ data: cluster, at: Date.now() }),
   platform: () => Promise.resolve({ data: platform, at: Date.now() }),
   automerge: () => Promise.resolve({ data: automerge, at: Date.now() }),
@@ -89,6 +90,8 @@ function placeBoxes(boxes: Record<string, { top?: number; left?: number; width?:
     return { top, left, width, height: 400, bottom: top + 400, right: left + width } as DOMRect
   })
 }
+
+afterEach(() => fakeStats.clusterKept.clear())
 
 describe('Homelab', () => {
   it('renders the section with the cluster in it', async () => {
@@ -129,12 +132,20 @@ describe('Cluster', () => {
     expect(values[2]).toBe('5hours')
   })
 
-  it('colours a busy node yellow at 90%', async () => {
-    const el = await render(Cluster)
-    expect(el.querySelector('.metric .v')?.className).toContain('warn')
+  it('draws the kept numbers at once when the page is opened again', async () => {
+    const first = await mount(Cluster)
+    first.destroy()
+    const again = TestBed.createComponent(Cluster)
+    again.detectChanges()
+    expect(again.nativeElement.querySelector('.stat .value')?.textContent).toBe('99.9918%')
   })
 
-  it('shows one row per cluster, with its size, control planes and workers', async () => {
+  it('colours a busy machine at 90%', async () => {
+    const el = await render(Cluster)
+    expect(el.querySelector('.key b')?.className).toContain('warn')
+  })
+
+  it('draws a square per pod on its VM, and one line per cluster', async () => {
     const vm = (name: string, role: string, pods: number) => ({
       ...cluster.perNode[0],
       name,
@@ -144,8 +155,8 @@ describe('Cluster', () => {
     })
     const perNode = [
       vm('prod-a-worker-1', 'worker', 61),
-      vm('prod-a-control-plane-1', 'control-plane', 8),
       vm('prod-a-worker-2', 'worker', 50),
+      vm('prod-a-control-plane-1', 'control-plane', 8),
       vm('fleet-hub-control-plane-1', 'control-plane', 12),
     ]
     const spy = vi
@@ -153,63 +164,57 @@ describe('Cluster', () => {
       .mockResolvedValue({ data: { ...cluster, perNode }, at: Date.now() })
     const el = await render(Cluster)
     spy.mockRestore()
-    const rows = [
-      ...el.querySelectorAll('.side .nodes')[1].querySelectorAll('.row:not(.head):not(.axis)'),
-    ]
-    expect(rows.map((r) => r.querySelector('b')?.textContent)).toEqual(['prod-a', 'fleet-hub'])
-    expect(rows[0].textContent).toContain('48 GB RAM, 12 vCPUs')
-    expect(rows[0].textContent).toContain('1 control plane, 2 workers')
-    expect(rows[0].querySelector('.temp')?.textContent).toBe('119')
-  })
-
-  it('says how often a point is taken', async () => {
-    const el = await render(Cluster)
-    expect(el.textContent).toContain('a point every')
+    const vms = [...el.querySelectorAll('.vm')]
+    expect(vms.map((v) => v.querySelectorAll('i').length)).toEqual([61, 50, 8, 12])
+    // Only a role with several VMs gets numbers.
+    const names = vms.map((v) => v.querySelector('.nm')?.innerHTML.replace(/<br[^>]*>/, ' '))
+    expect(names).toEqual([
+      'prod-a worker 1',
+      'prod-a worker 2',
+      'prod-a control plane',
+      'fleet-hub control plane',
+    ])
+    expect(vms[0].textContent).toContain('16 GB RAM, 4 vCPUs')
+    const keys = [...el.querySelector('.chart')!.querySelectorAll('.key')]
+    expect(keys.map((k) => k.firstChild?.textContent)).toEqual(['prod-a', 'fleet-hub'])
   })
 
   it('shows the number under the pointer, and the latest again once it leaves', async () => {
     const spy = placeBoxes({ area: { left: 0, width: 100 } })
     const fixture = await mount(Cluster)
     const el = fixture.nativeElement as HTMLElement
-    const value = () => el.querySelector('.metric .v')?.textContent
+    const value = () => el.querySelector('.key b')?.textContent
     expect(value()).toBe('90%')
 
-    const plot = el.querySelector('.metric .area') as HTMLElement
+    const plot = el.querySelector('.area') as HTMLElement
     plot.dispatchEvent(new MouseEvent('pointermove', { clientX: 0, bubbles: true }))
     fixture.detectChanges()
     expect(value()).toBe('20%')
-    expect(el.querySelector('.metric .v')?.className).toContain('good')
-    expect(el.querySelector('.temp')?.textContent).toBe('40.0°C')
+    expect(el.querySelector('.key b')?.className).toContain('good')
+    expect(el.querySelector('.chart:last-child .key b')?.textContent).toBe('40.0°C')
 
     plot.dispatchEvent(new MouseEvent('pointerleave'))
     fixture.detectChanges()
     expect(value()).toBe('90%')
-    expect(el.querySelector('.temp')?.textContent).toBe('44.1°C')
+    expect(el.querySelector('.chart:last-child .key b')?.textContent).toBe('44.1°C')
     spy.mockRestore()
   })
 })
 
 describe('Platform', () => {
-  it('counts up to the build time, then says it is secure and connected', async () => {
-    // happy-dom never reports the number on screen, so it counts up at once.
+  it('rests on how long a real build took, counting an app from when it serves traffic', async () => {
+    // Without a way to see it scroll into view, the page shows the last scene.
     vi.stubGlobal('IntersectionObserver', undefined)
-    const fixture = await mount(Platform)
+    const el = await render(Platform)
     vi.unstubAllGlobals()
-    const el = fixture.nativeElement as HTMLElement
-    await vi.waitFor(
-      () => {
-        fixture.detectChanges()
-        expect(el.textContent).toMatch(/41\s*seconds\s*From request to running/)
-      },
-      { timeout: 3000 },
-    )
-    const text = el.textContent
-    expect(text).toContain('Locked down.')
-    expect(text).toContain('All connected.')
-  })
-
-  it('draws a line to everything made, and one back to the API from each thing it uses', () => {
-    for (const { boxes, lines } of [wide(), phone()])
-      expect(lines.length).toBe(boxes.filter((b) => b.kind !== 'ask').length + 5)
+    expect(el.querySelector('.word')?.textContent).toContain('Live.')
+    expect(el.querySelector('.how')?.textContent).toContain('41 seconds after you click.')
+    expect(el.querySelector('.spoken')?.textContent).toContain('30 demos and counting')
+    // Only the parts of the real build are on the map, and there is a box for each demo.
+    expect([...el.querySelectorAll('.map .name')].map((t) => t.textContent)).toEqual([
+      'Go',
+      'Redis',
+    ])
+    expect(el.querySelectorAll('.platform .box').length).toBe(30)
   })
 })

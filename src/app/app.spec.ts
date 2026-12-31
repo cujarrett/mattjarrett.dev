@@ -8,7 +8,12 @@ import { Stats } from './homelab/stats'
 
 // Pages fetch live numbers after render. Never answering keeps tests off the network.
 const pending = () => new Promise<never>(() => undefined)
-const offlineStats = { cluster: pending, platform: pending, automerge: pending }
+const offlineStats = {
+  clusterKept: new Map(),
+  cluster: pending,
+  platform: pending,
+  automerge: pending,
+}
 
 describe('routes', () => {
   beforeEach(() => {

@@ -5,14 +5,19 @@
 /* Launchpad's own background and blue, so the section and the app it links to look like one product. */
 .platform {
   --accent: #4a82ff;
+  --app: #8fff00;
+  --data: #10122b;
+  --security: #4b22ff;
+  overflow: clip;
   padding-block: var(--section-y) var(--section-end);
   color: var(--hl-ink);
   font-family: var(--font-sans);
   background: #262c36;
 }
 
+/* The same width as the homelab section above it. */
 .inner {
-  max-width: 1264px;
+  max-width: 1464px;
   margin: 0 auto;
   padding: 0 max(16px, 2rem);
 }
@@ -49,54 +54,249 @@
   color: var(--accent);
 }
 
-.subline {
-  margin: 16px 0 0;
-  font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.3;
-  color: var(--hl-ink-2);
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
-/* The tree carries the story. The three words say what it means. */
-.cols {
+.show {
   display: grid;
-  gap: 40px 64px;
-  align-items: center;
+  gap: 32px;
 }
 
-@media (min-width: 1101px) {
-  .cols {
-    grid-template-columns: minmax(0, 400px) minmax(0, 780px);
-    justify-content: space-between;
+.word {
+  font-size: clamp(46px, 13.4vw, 110px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  animation: slam 0.35s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+.word.live {
+  color: var(--app);
+}
+
+.how {
+  /* Room for the longest line, so the button below never moves. */
+  min-height: 2.8em;
+  margin-top: 0.6em;
+  font-size: clamp(18px, 1.7vw, 28px);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+  animation: slam 0.35s 0.08s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+
+/* As wide as its final number from the start, so the line never wraps differently mid-count. */
+.how b {
+  display: inline-block;
+  color: var(--app);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
   }
 }
 
-.pillars {
-  display: grid;
-  gap: 24px;
+.map {
+  width: 100%;
+  overflow: visible;
 }
 
-.pillars p {
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.4;
-  color: var(--hl-ink-2);
+@media (min-width: 901px) {
+  .show {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: min(5vw, 72px);
+  }
+  .word {
+    font-size: clamp(56px, 6.3vw, 104px);
+  }
 }
 
-.pillars .claim {
-  color: var(--hl-ink);
-  margin: 2px 0 4px;
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
+.edge {
+  stroke: #7d8aa0;
+  stroke-width: 3;
+  transition: opacity 0.3s;
 }
 
-/* Speed leads, so its number is the biggest thing here. */
-.speed .claim b {
-  display: inline-block;
-  min-width: 1.2ch;
-  font-size: 150px;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
+.edge line:first-child {
+  transition:
+    stroke 0.5s,
+    stroke-width 0.5s,
+    opacity 0.5s;
+}
+
+/* A dot that runs along the line, as on Launchpad's map. */
+.edge .light {
+  stroke: #ffffff;
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 99.99;
+  animation: run 2.4s linear infinite;
+}
+
+@keyframes run {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.part {
+  --tag: var(--app);
+  --tag-text: #161a21;
+  transition:
+    transform 0.6s cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 0.3s;
+}
+
+.part.data {
+  --tag: var(--data);
+  --tag-text: #ffffff;
+}
+
+/* Launchpad's own boxes: a plain card with a colored tag. */
+.tile {
+  fill: #262c36;
+  stroke: #465163;
+  stroke-width: 2;
+}
+
+.tag {
+  fill: var(--tag);
+}
+
+.landing {
+  fill: #ffffff;
+  opacity: 0;
+}
+
+.icon {
+  fill: none;
+  stroke: var(--tag-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.label {
+  fill: var(--tag-text);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.name {
+  fill: var(--hl-ink);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.shield {
+  fill: none;
+  stroke: var(--security);
+  stroke-width: 9;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.7s,
+    opacity 0.3s;
+}
+
+.box {
+  fill: color-mix(in srgb, var(--app) 14%, #262c36);
+  stroke: var(--app);
+  stroke-width: 2;
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    transform 0.4s cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 0.4s;
+}
+
+/* Speed: each part flies in from the words and lands at the second it was really ready. */
+.speed .part {
+  animation: fly 0.65s calc(var(--at) - 0.65s) cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+
+.speed .landing {
+  animation: land 0.7s var(--at) ease-out;
+}
+
+.speed .edge {
+  animation: appear 0.4s var(--at) backwards;
+}
+
+@keyframes fly {
+  from {
+    transform: translate(var(--launch-x), var(--launch-y)) scale(0);
+  }
+  50% {
+    transform: translate(calc(var(--launch-x) * 0.4), calc(var(--launch-y) * 0.4)) scale(1.4);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.6);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Proven: the map folds into one point, and every demo built so far bursts out of it. */
+.same .part {
+  opacity: 0;
+  transform: translate(var(--center-x), var(--center-y)) scale(0);
+}
+
+.same .edge {
+  opacity: 0;
+}
+
+.same .box {
+  opacity: 1;
+  transform: translate(var(--x), var(--y));
+  transition: transform 0.7s calc(0.35s + var(--at)) cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+/* Security: a shield closes around each part and every line carries it. */
+.safe .shield {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition-delay: 0.6s;
+}
+
+.safe .edge line:first-child {
+  stroke: var(--security);
+  stroke-width: 12;
+  opacity: 1;
+  transition-delay: 0.9s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .how,
+  .edge .light {
+    animation: none;
+  }
 }

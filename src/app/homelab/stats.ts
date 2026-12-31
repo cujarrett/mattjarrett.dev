@@ -73,6 +73,11 @@ const BASE = '/api/stats'
 
 @Injectable({ providedIn: 'root' })
 export class Stats {
+  // The last cluster numbers for each range, kept while the site is open.
+  // Going back to the home page draws them at once, so the scroll position holds.
+  // fetched: when this page last asked.
+  readonly clusterKept = new Map<ClusterRange, Fresh<ClusterStats> & { fetched: number }>()
+
   cluster(range: ClusterRange): Promise<Fresh<ClusterStats>> {
     return get(`${BASE}/cluster?range=${range}`)
   }

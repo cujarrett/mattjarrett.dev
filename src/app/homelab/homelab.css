@@ -2,9 +2,12 @@
   display: block;
 }
 
-/* Purple, matching the glow in the rack photo. Panels go translucent to show it. */
+/* Purple, matching the glow in the rack photo.
+   Panels: a softer plum. Health: the lime and amber of the Homelab dashboard. */
 .homelab {
-  --hl-panel: rgba(255, 255, 255, 0.04);
+  --hl-panel: #2a1a3c;
+  --hl-good: #8fff00;
+  --hl-warn: #ffb300;
   background: radial-gradient(120% 90% at 50% 0%, #4a1868, #150a1e 75%);
   color: var(--hl-ink);
   font-family: var(--font-sans);
@@ -19,7 +22,7 @@
 
 .section-header {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 20px;
 }
 
 .section-heading {
@@ -42,23 +45,23 @@
 }
 
 .photo {
+  position: relative;
   margin: 0;
   aspect-ratio: 2 / 1;
-  border: 1px solid var(--hl-border);
   border-radius: 8px;
   overflow: hidden;
 }
 
-/* Beside the stats, the photo fills whatever height they take. */
+/* Beside the pods, the photo takes whatever height they do. */
 @media (min-width: 1201px) {
   .photo {
     aspect-ratio: auto;
-    min-height: 300px;
   }
 }
 
 .photo img {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;

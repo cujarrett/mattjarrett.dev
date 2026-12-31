@@ -1,125 +1,98 @@
-<div class="top">
-  <!-- The rack photo grows to match the column beside it. -->
-  <div class="rack">
-    <ng-content />
-    <div class="stats">
-      @let s = summary();
-      <div class="stat panel">
-        <span class="label">Availability, 30d</span>
-        <span class="value nines">{{ s?.availability ?? '–' }}</span>
-      </div>
-      <div class="stat panel">
-        <span class="label">Since power outage</span>
-        <span class="value"
-          >{{ s?.power?.value ?? '–' }}<small>{{ s?.power?.unit ?? 'days' }}</small></span
-        >
-      </div>
-      <div class="stat panel">
-        <span class="label">Since internet outage</span>
-        <span class="value"
-          >{{ s?.internet?.value ?? '–' }}<small>{{ s?.internet?.unit ?? 'days' }}</small></span
-        >
-      </div>
-      <div class="stat panel">
-        <span class="label">Running pods</span>
-        <span class="value">{{ s?.pods ?? '–' }}</span>
-      </div>
-      <div class="stat panel">
-        <span class="label">Apps in sync</span>
-        <span class="value"
-          >{{ s?.apps?.synced ?? '–' }}<small>of {{ s?.apps?.total ?? '–' }}</small></span
-        >
-      </div>
-    </div>
+@let s = summary();
+<!-- The range sets every chart below, and the cursor on one chart moves every number. -->
+<div class="bar">
+  <app-live-source [updatedAt]="updatedAt()" [failed]="failed()" />
+  <span class="seg" role="group" aria-label="Time range">
+    @for (r of ranges; track r) {
+      <button type="button" [attr.aria-pressed]="range() === r" (click)="setRange(r)">
+        {{ r }}
+      </button>
+    }
+  </span>
+</div>
+
+<div class="stats">
+  <div class="stat panel">
+    <span class="label">Availability, 30d</span>
+    <span class="value good">{{ s?.availability ?? '–' }}</span>
   </div>
-  <div class="side" [style.--rows]="nodes().length + clusters().length">
-    <!-- The range sets every chart in this column, so it sits above them all. -->
-    <div class="bar">
-      <app-live-source [updatedAt]="updatedAt()" [failed]="failed()" [details]="details()" />
-      <span class="seg" role="group" aria-label="Time range">
-        @for (r of ranges; track r) {
-          <button type="button" [attr.aria-pressed]="range() === r" (click)="setRange(r)">
-            {{ r }}
-          </button>
-        }
-      </span>
-    </div>
-    <ng-container
-      *ngTemplateOutlet="rows; context: { $implicit: nodes(), label: 'Nodes', last: 'Temp' }"
-    />
-    <ng-container
-      *ngTemplateOutlet="rows; context: { $implicit: clusters(), label: 'Clusters', last: 'Pods' }"
-    />
+  <div class="stat panel">
+    <span class="label">Since power outage</span>
+    <span class="value"
+      >{{ s?.power?.value ?? '–' }}<small>{{ s?.power?.unit ?? 'days' }}</small></span
+    >
+  </div>
+  <div class="stat panel">
+    <span class="label">Since internet outage</span>
+    <span class="value"
+      >{{ s?.internet?.value ?? '–' }}<small>{{ s?.internet?.unit ?? 'days' }}</small></span
+    >
+  </div>
+  <div class="stat panel">
+    <span class="label">Apps in sync</span>
+    <span class="value" [class]="s && s.apps.synced < s.apps.total ? 'warn' : 'good'"
+      >{{ s?.apps?.synced ?? '–' }}<small>of {{ s?.apps?.total ?? '–' }}</small></span
+    >
   </div>
 </div>
 
-<ng-template #rows let-rows let-label="label" let-last="last">
-  <div class="panel nodes">
-    <div class="row head">
-      <span class="label">{{ label }}</span><span class="label">CPU</span
-      ><span class="label">Memory</span><span class="label right">{{ last }}</span>
+<div class="top">
+  <ng-content />
+  <!-- One square per running pod, in its cluster's color, stacked by the VM it runs on. -->
+  <div class="panel pods" appReveal>
+    <div class="head">
+      <h2 class="label">Pods</h2>
+      @for (h of hosts(); track h.name) {
+        <span class="size">{{ h.name }}, {{ h.size }}</span>
+      }
     </div>
-    @for (n of rows; track n.name) {
-      <div class="row">
-        <div class="nm">
-          <b>{{ n.name }}</b>
-          <span>{{ n.host ? n.installed + ', ' + n.cpus : n.size }}</span>
-          @if (!n.host) {
-            <span>{{ n.shape }}</span>
-          }
-        </div>
-        <div class="metric">
-          <div class="chart">
-            <app-trace
-              [lines]="n.cpuLines"
-              [limits]="limits"
-              [ticks]="ticks()"
-              [cursor]="cursor()"
-              [stamp]="stamp()"
-              (scrub)="cursor.set($event)"
-            />
+    <div class="walls">
+      @for (vm of vms(); track vm.name) {
+        <div class="vm" [style.--series]="vm.color">
+          <div class="wall" aria-hidden="true">
+            @for (pod of vm.squares; track $index) {
+              <i [style.--at]="$index * 12 + 'ms'"></i>
+            }
           </div>
-          @let cpu = pct(n.cpu);
-          <span class="v" [class]="cpu.health">{{ cpu.text }}</span>
+          <b>{{ vm.pods ?? '–' }}<small>pods</small></b>
+          <span class="nm">{{ vm.cluster }}<br />{{ vm.label }}</span>
+          <span class="size">{{ vm.size }}</span>
         </div>
-        <div class="metric">
-          <div class="chart">
-            <app-trace
-              [lines]="n.memLines"
-              [limits]="limits"
-              [ticks]="ticks()"
-              [cursor]="cursor()"
-              [stamp]="stamp()"
-              (scrub)="cursor.set($event)"
-            />
-          </div>
-          @let mem = pct(n.mem);
-          <span class="v" [class]="mem.health">{{ mem.text }}</span>
-        </div>
-        @if (n.host) {
-          @let t = degrees(n);
-          <span class="temp" [class]="t.health">{{ t.text }}</span>
-        } @else {
-          <span class="temp">{{ n.pods ?? '–' }}</span>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="charts">
+  @for (c of charts(); track c.title) {
+    <div class="panel chart">
+      <div class="head">
+        <h2 class="label">{{ c.title }}</h2>
+        @for (l of c.lines; track l.name) {
+          <span class="key" [style.--series]="l.color"
+            >{{ l.name }}<b [class]="l.now.health">{{ l.now.text }}</b></span
+          >
         }
       </div>
-    }
-    @if (rows.length) {
-      <div class="row axis">
-        <span></span>
-        <div class="metric"><ng-container *ngTemplateOutlet="axis" /><span></span></div>
-        <div class="metric"><ng-container *ngTemplateOutlet="axis" /><span></span></div>
-        <span></span>
+      <div class="plot">
+        <app-trace
+          [lines]="c.lines"
+          [span]="c.axis.span"
+          [yTicks]="c.axis.ticks"
+          [limit]="c.crit"
+          [fill]="c.lines.length === 1"
+          [ticks]="ticks()"
+          [cursor]="cursor()"
+          [stamp]="stamp()"
+          (scrub)="cursor.set($event)"
+        />
       </div>
-    }
-  </div>
-</ng-template>
-
-<!-- Time labels at the same positions as the faint vertical grid in each chart. -->
-<ng-template #axis>
-  <div class="axis-x" aria-hidden="true">
-    @for (t of ticks(); track t.left) {
-      <span [style.left.%]="t.left">{{ t.label }}</span>
-    }
-  </div>
-</ng-template>
+      <!-- Time labels at the same positions as the faint vertical grid in the chart. -->
+      <div class="axis-x" aria-hidden="true">
+        @for (t of ticks(); track t.left) {
+          <span [style.left.%]="t.left">{{ t.label }}</span>
+        }
+      </div>
+    </div>
+  }
+</div>
