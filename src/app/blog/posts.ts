@@ -3,12 +3,12 @@ import { Type } from '@angular/core'
 export interface PostMeta {
   slug: string
   title: string
-  // One sentence for the home page card and the link preview.
+  // One sentence for the RSS feed and the link preview.
   description: string
   // ISO day the post was first published.
   date: string
   imageAlt: string
-  // The post's palette: loud, flat colour on near black.
+  // The post's palette: loud, flat colour on dark slate.
   // theme: the title, links and first chart series. second: the other chart series.
   theme: string
   second: string
@@ -44,7 +44,7 @@ export const posts: PostMeta[] = [
   {
     slug: 'i-pub-subd-my-sump-pump',
     title: "I Pub Sub'd my Sump Pump",
-    description: 'A sump pump, a message queue and far more YAML than the job needed.',
+    description: 'My sump pump became a live event stream with four short files and a Saturday.',
     date: '2026-05-09',
     theme: '#19e0e6',
     second: '#ff7a1a',
@@ -55,7 +55,8 @@ export const posts: PostMeta[] = [
   {
     slug: 'homelab',
     title: 'How I Spent $1,500 to Save $7 a Month on AWS',
-    description: 'A Raspberry Pi cluster that started as a way to cut a small cloud bill.',
+    description:
+      'My first homelab: four Raspberry Pis on a bookshelf, and what I learned from them.',
     date: '2026-04-14',
     theme: '#ffb02e',
     second: '#8f6bff',
