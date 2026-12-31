@@ -8,6 +8,15 @@ section {
   margin: 0 auto;
 }
 
+/* Its own colour edge to edge, so posts and apps read as two sections.
+   The side padding keeps its tiles in line with the apps below. */
+#blog {
+  max-width: none;
+  padding: var(--section-y) max(2rem, calc((100% - var(--max-content-width)) / 2 + 2rem))
+    var(--section-end);
+  background: #4a82ff;
+}
+
 .section-header {
   text-align: center;
   margin-bottom: 24px;
@@ -85,29 +94,65 @@ hr.dark {
   transform: translateY(-50%);
 }
 
-/* A post's tile: its feature image under a shade, with its title centred in the post's colour. */
+/* Posts sit three wide. */
+.posts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.post {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: clamp(240px, 21vw, 340px);
+  padding: 24px;
+  overflow: hidden;
+  background: #111;
+}
+
+/* The newest post takes two spaces when the rows would not come out even.
+   One post over a full row makes the oldest take two as well. */
+@media (min-width: 992px) {
+  .post-item:first-child:not(:nth-last-child(3n)),
+  .post-item:last-child:nth-child(3n + 1) {
+    grid-column: span 2;
+  }
+}
+
+.post img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s;
+}
+
+.post:hover img {
+  transform: scale(1.05);
+}
+
+/* Dark at the bottom, where the words are. */
 .post::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.42);
+  z-index: 1;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6) 45%, rgba(0, 0, 0, 0.92));
 }
 
 .post-title {
-  position: absolute;
-  inset: 8cqi;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--theme);
+  position: relative;
+  z-index: 1;
   font-family: var(--font-sans);
-  /* Sized by the tile's width, so the longest title still fits in three lines at any size. */
-  font-size: 9cqi;
-  font-weight: 700;
-  line-height: 1.1;
-  text-align: center;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
   text-wrap: balance;
+  color: var(--theme);
+  font-size: clamp(24px, 7cqi, 36px);
+  font-weight: 800;
+  line-height: 1.12;
 }
 
 .project-category {
@@ -137,6 +182,10 @@ hr.dark {
 }
 
 @media (max-width: 767px) {
+  .posts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .portfolio-item {
     flex: 0 0 100%;
     max-width: 100%;
@@ -144,16 +193,12 @@ hr.dark {
 }
 
 @media (min-width: 768px) and (max-width: 991px) {
+  .posts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .portfolio-item {
     flex: 0 0 50%;
     max-width: 50%;
-  }
-}
-
-/* Four posts fill one row on a wide screen and two rows of two on a tablet. */
-@media (min-width: 1200px) {
-  .post-item {
-    flex: 0 0 25%;
-    max-width: 25%;
   }
 }
