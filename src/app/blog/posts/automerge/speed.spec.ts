@@ -1,5 +1,5 @@
 import { AutomergeStats } from '../../../homelab/stats'
-import { median, span, speed } from './speed'
+import { clockAt, clockFace, median, span, speed } from './speed'
 
 const SINCE = Date.parse('2026-09-06T00:00:00-05:00') / 1000
 const DAY = 86400
@@ -52,5 +52,24 @@ describe('span', () => {
     expect(span(720)).toBe('12 minutes')
     expect(span(5.6 * 3600)).toBe('5.6 hours')
     expect(span(3 * DAY)).toBe('3 days')
+  })
+})
+
+describe('clockAt', () => {
+  const race = { before: 20160, latest: 58, times: 348 }
+
+  it('starts at zero, passes automerge first, and stops at my time', () => {
+    expect(clockAt(0, race)).toBe(0)
+    expect(clockAt(300, race)).toBe(58)
+    expect(clockAt(1100, race)).toBe(20160)
+    expect(clockAt(9000, race)).toBe(20160)
+  })
+})
+
+describe('clockFace', () => {
+  it('adds hours only once there are some', () => {
+    expect(clockFace(58)).toBe('0:58')
+    expect(clockFace(754)).toBe('12:34')
+    expect(clockFace(20160)).toBe('5:36:00')
   })
 })

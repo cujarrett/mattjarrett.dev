@@ -5,7 +5,7 @@
 figure {
   padding: 1.25rem;
   border-radius: 4px;
-  background: var(--mx-black);
+  background: var(--color-panel);
   color: var(--mx-muted);
   font-family: var(--font-mono);
   font-size: 0.6875rem;

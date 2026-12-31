@@ -1,4 +1,4 @@
-import { Pile, levelHeight, pourAt } from './floor'
+import { Pile, ballRadius, levelHeight, pourAt } from './floor'
 
 describe('Pile', () => {
   const radius = 3.5
@@ -60,5 +60,18 @@ describe('pourAt', () => {
     expect(seconds[1]).toBeGreaterThan(seconds[0] * 2)
     expect(seconds[2]).toBeGreaterThan(seconds[1] * 1.4)
     expect(Math.max(...times)).toBeLessThanOrEqual(3)
+  })
+})
+
+describe('ballRadius', () => {
+  it('keeps the pile the same height as the merges add up', () => {
+    for (const count of [1500, 3000, 6000]) {
+      const radius = ballRadius(count, 700, 390)
+      expect(Math.abs(levelHeight(count, 700, radius) - 390)).toBeLessThan(20)
+    }
+  })
+
+  it('caps the size when there are only a few balls', () => {
+    expect(ballRadius(3, 700, 390)).toBe(8)
   })
 })

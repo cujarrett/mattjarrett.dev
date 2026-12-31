@@ -1,19 +1,23 @@
 <figure>
   <p class="head">Time to merge</p>
   <div class="pair">
-    <div class="me">
-      <p class="who">By hand</p>
-      <p class="value">
-        <b>{{ before()[0] }}</b> <span>{{ before()[1] }}</span>
-      </p>
-    </div>
-    <div class="renovate">
-      <p class="who">Automerge</p>
-      <p class="value">
-        <b>{{ latest()[0] }}</b> <span>{{ latest()[1] }}</span>
-        <em>{{ speed().times | number }}× faster</em>
-      </p>
-    </div>
+    @if (before(); as side) {
+      <div class="me" [class.done]="side.done">
+        <p class="who">By hand</p>
+        <p class="value">
+          <b>{{ side.value }}</b> <span>{{ side.unit }}</span>
+        </p>
+      </div>
+    }
+    @if (latest(); as side) {
+      <div class="renovate" [class.done]="side.done" [class.won]="before().done">
+        <p class="who">Automerge</p>
+        <p class="value">
+          <b>{{ side.value }}</b> <span>{{ side.unit }}</span>
+          <em>{{ speed().times | number }}× faster</em>
+        </p>
+      </div>
+    }
   </div>
   <figcaption>Medians. The month before automerge, then the last 30 days.</figcaption>
 </figure>

@@ -7,8 +7,7 @@ body:has(app-blog) {
 
 app-blog {
   --color-bg: #262c36;
-  --color-panel: #0c0d0f;
-  --color-code: #0f1323;
+  --color-panel: #1c212a;
   --color-border: rgba(255, 255, 255, 0.1);
   --color-grid: rgba(255, 255, 255, 0.08);
   --color-ink: #ffffff;
@@ -18,11 +17,19 @@ app-blog {
   /* Chart series. Each post sets its own pair over these. */
   --color-s1: #4a82ff;
   --color-s2: #ff9d0a;
+  /* One colour per type of thing, the same as Launchpad's styles.css. */
+  --type-app: #8fff00;
+  --type-data: #10122b;
+  --type-workflow: #ff2ec4;
+  --type-security: #4b22ff;
+  --type-watch: #19e0e6;
+  --type-network: #f7f3e3;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  /* Text, photos and charts all share one column. */
+  /* Text and photos share one column. The big animations run as wide as the title. */
   --width-text: 60rem;
   --width-wide: 60rem;
+  --width-full: 92rem;
 
   display: block;
   min-height: 100dvh;
@@ -31,6 +38,36 @@ app-blog {
   font-family: var(--font-sans);
   font-size: 1.1875rem;
   line-height: 1.7;
+}
+
+app-blog .type-app {
+  --tile: var(--type-app);
+  --tile-text: #161a21;
+}
+
+app-blog .type-data {
+  --tile: var(--type-data);
+  --tile-text: #ffffff;
+}
+
+app-blog .type-workflow {
+  --tile: var(--type-workflow);
+  --tile-text: #161a21;
+}
+
+app-blog .type-security {
+  --tile: var(--type-security);
+  --tile-text: #ffffff;
+}
+
+app-blog .type-watch {
+  --tile: var(--type-watch);
+  --tile-text: #161a21;
+}
+
+app-blog .type-network {
+  --tile: var(--type-network);
+  --tile-text: #161a21;
 }
 
 :where(app-blog) a {
@@ -88,6 +125,12 @@ app-blog {
   > .wide,
   > figure {
     max-width: var(--width-wide);
+  }
+
+  /* As wide as the title, with extra room so it reads as its own scene. */
+  > .full {
+    max-width: var(--width-full);
+    margin-block: 3rem;
   }
 
   h2,
@@ -150,31 +193,35 @@ app-blog {
     color: var(--color-ink);
   }
 
-  /* Code blocks side by side on a wide screen, so two manifests cost one screen of scroll. */
-  > .side {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
-    gap: 1rem;
-
-    > div {
-      display: grid;
-      grid-template-rows: auto 1fr;
-      gap: 0.75rem;
-    }
-
-    pre {
-      height: 100%;
-      font-size: 0.9375rem;
-    }
-  }
-
   pre {
     overflow-x: auto;
     padding: 1.25rem;
     border-radius: 8px;
-    background: var(--color-code);
+    background: var(--color-panel);
     color: #f8f8f2;
     line-height: 1.5;
+  }
+
+  /* The files run down the page here, so their code sits tighter. */
+  app-unpack pre {
+    padding: 0.625rem 0.75rem;
+    line-height: 1.4;
+  }
+
+  /* The one thing to press in a post: bigger than on the home page, with an arrow. */
+  app-sandbox-cta .sandbox-btn {
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    text-decoration: none;
+
+    &::after {
+      content: '→' / '';
+      margin-left: 0.4em;
+      transition: translate 0.2s;
+    }
+
+    &:hover::after {
+      translate: 0.25em;
+    }
   }
 
   hr {

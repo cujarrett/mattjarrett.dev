@@ -11,7 +11,7 @@
   </p>
   <p>I already had an answer for these PRs. I just hadn't automated it.</p>
 
-  <app-policy-flow class="wide" />
+  <app-policy-flow class="full" />
 
   <p>
     Patch, minor, and digest updates can automerge. Major updates stay manual. New releases have to
@@ -26,9 +26,14 @@
   </p>
 
   @if (fast(); as fast) {
-    <app-speed-chart class="wide" [speed]="fast" />
+    <app-speed-chart class="full" [speed]="fast" />
   }
 
+  <p>
+    Then the pipeline found some holes. Seven repos had GitHub auto-merge disabled. One still
+    required a CI check I'd renamed. The security fast path depended on a repository setting that
+    was off in most repos. Once those gaps were fixed, the policy worked pretty much as intended.
+  </p>
   <p>
     The month before automerge, I merged 129 dependency PRs by hand. The month after, I merged 31
     and Renovate merged 202.
@@ -37,13 +42,8 @@
     }
   </p>
   @if (since().length) {
-    <app-ball-bins class="wide" title="Every merge since automerge went on" [bins]="since()" />
+    <app-ball-bins class="full" title="Every merge since automerge went on" [bins]="since()" />
   }
-  <p>
-    Then the pipeline found some holes. Seven repos had GitHub auto-merge disabled. One still
-    required a CI check I'd renamed. The security fast path depended on a repository setting that
-    was off in most repos. Once those gaps were fixed, the policy worked pretty much as intended.
-  </p>
   <p>
     The bigger win isn't that I spend less time clicking Merge. It's that I'm not training myself or
     other developers to speedrun a pile of meaningless PRs. If the pipeline can handle the routine

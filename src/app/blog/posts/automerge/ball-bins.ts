@@ -10,7 +10,8 @@ import {
   signal,
 } from '@angular/core'
 import { DecimalPipe } from '@angular/common'
-import { Pile, levelHeight, pourAt } from './floor'
+import { scrollScene } from '../../shared/scroll-scene'
+import { Pile, ballRadius, levelHeight, pourAt } from './floor'
 
 export interface Bin {
   label: string
@@ -23,6 +24,8 @@ const POUR = 3
 const STEPS = 120
 // Speed in pixels a step below which a ball counts as still.
 const RESTING = 0.02
+// Share of the window height the fullest pile fills.
+const FILL = 0.45
 
 // Each bin fills with one ball per merge, falling from across its whole width.
 @Component({
@@ -53,26 +56,19 @@ export class BallBins {
       destroyRef.onDestroy(() => win.cancelAnimationFrame(this.frame))
       // The bins take their full height before any ball falls, so the page never shifts.
       this.size()
-      if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        this.state.set('still')
-        return
-      }
-      // Scrolling down to the bins pours the balls. Scrolling back up floats them out again.
-      // The two lines sit apart, so a small scroll near one of them cannot flicker.
-      const check = () => {
-        const box = this.host.getBoundingClientRect()
-        const middle = (box.top + box.bottom) / 2 / win.innerHeight
-        if (middle < 0.75 && box.bottom > 0 && this.state() !== 'pour') {
+      const moves = scrollScene(
+        this.host,
+        destroyRef,
+        () => {
           this.state.set('pour')
           this.fill(win, true)
-        } else if (middle > 0.9 && this.state() === 'pour') {
+        },
+        () => {
           this.state.set('rise')
           this.rise(win)
-        }
-      }
-      win.addEventListener('scroll', check, { passive: true })
-      check()
-      destroyRef.onDestroy(() => win.removeEventListener('scroll', check))
+        },
+      )
+      if (!moves) this.state.set('still')
     })
     // New numbers resize the bins. With reduced motion the piles also redraw, already settled.
     effect(() => {
@@ -92,10 +88,11 @@ export class BallBins {
   private size(): { radius: number; width: number; height: number } {
     const canvases = this.canvases()
     const width = canvases[0]?.clientWidth ?? 0
-    // Smaller balls on a narrow screen keep a big count from standing tall.
-    const radius = width < 260 ? 2.5 : 3.5
     const totals = this.bins().map((bin) => bin.groups.reduce((sum, g) => sum + g.count, 0))
-    const height = width ? levelHeight(Math.max(...totals), width, radius) + radius * 4 : 0
+    const most = Math.max(...totals)
+    // The balls shrink as merges add up, so the box stays the same height.
+    const radius = ballRadius(most, width, window.innerHeight * FILL)
+    const height = width ? levelHeight(most, width, radius) + radius * 4 : 0
     for (const canvas of canvases) canvas.style.height = `${height}px`
     return { radius, width, height }
   }
@@ -123,7 +120,7 @@ export class BallBins {
     const style = getComputedStyle(this.host)
     const colour = (who: string) =>
       style.getPropertyValue(who === 'me' ? '--mx-blue' : '--mx-lime').trim()
-    const ring = style.getPropertyValue('--mx-black').trim()
+    const ring = style.getPropertyValue('--color-panel').trim()
     const ratio = win.devicePixelRatio || 1
     const { radius, width, height } = this.size()
     if (!width) return

@@ -119,3 +119,9 @@ export function levelHeight(count: number, width: number, radius: number): numbe
   const area = (count * Math.PI * radius * radius) / 0.85
   return Math.ceil(area / width + radius * 2)
 }
+
+// The ball size that makes a level pile of this many balls stand this tall, in pixels.
+export function ballRadius(count: number, width: number, height: number): number {
+  const radius = Math.sqrt((width * height * 0.85) / (Math.max(count, 1) * Math.PI))
+  return Math.min(Math.max(radius, 2), 8)
+}

@@ -38,3 +38,23 @@ export function span(seconds: number): string {
   if (seconds < DAY * 2) return `${Math.round((seconds / 3600) * 10) / 10} hours`
   return `${Math.round((seconds / DAY) * 10) / 10} days`
 }
+
+// Milliseconds the race takes until automerge has merged, then until I have.
+const FIRST = 300
+const SECOND = 800
+
+// Seconds on the shared clock this many milliseconds into the race.
+// It runs evenly until automerge is done, then faster and faster through the hours that are left.
+export function clockAt(ms: number, { before, latest }: Speed): number {
+  if (ms < FIRST) return (ms / FIRST) * latest
+  const share = Math.min((ms - FIRST) / SECOND, 1)
+  return latest + (before - latest) * share ** 3
+}
+
+// "0:58" or "5:36:00".
+export function clockFace(seconds: number): string {
+  const two = (n: number) => String(Math.floor(n)).padStart(2, '0')
+  const minutes = (seconds % 3600) / 60
+  const hours = Math.floor(seconds / 3600)
+  return `${hours ? `${hours}:${two(minutes)}` : Math.floor(minutes)}:${two(seconds % 60)}`
+}

@@ -5,7 +5,7 @@
 figure {
   padding: 1.25rem;
   border-radius: 4px;
-  background: var(--mx-black);
+  background: var(--color-panel);
 }
 
 /* What the update is, said large before it sets off. */
@@ -37,7 +37,7 @@ figure {
   border: 1px solid var(--mx-paper);
   border-radius: 2px;
   background: var(--mx-paper);
-  color: var(--mx-black);
+  color: var(--color-panel);
 }
 
 .flag {
@@ -155,7 +155,7 @@ text {
 }
 
 .node rect {
-  fill: #17181b;
+  fill: var(--color-bg);
   stroke: color-mix(in srgb, var(--tone, var(--mx-muted)) 60%, transparent);
   stroke-width: 1.5;
   transition:
@@ -187,7 +187,7 @@ text {
 
 .node.hit text,
 .tag text {
-  fill: var(--mx-black);
+  fill: var(--color-panel);
 }
 
 .tag {
@@ -206,7 +206,7 @@ text {
 /* A dark edge keeps the label apart from whatever it passes over. */
 .tag rect,
 .tag path {
-  stroke: var(--mx-black);
+  stroke: var(--color-panel);
   stroke-width: 4;
   paint-order: stroke;
 }
