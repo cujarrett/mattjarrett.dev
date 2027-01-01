@@ -6,7 +6,6 @@ import {
   afterNextRender,
   inject,
   input,
-  signal,
 } from '@angular/core'
 import { SourceFile } from './pieces'
 import { scrollScene } from './scroll-scene'
@@ -31,43 +30,41 @@ export class Unpack {
   readonly files = input.required<SourceFile[]>()
   // Names that connect one file to another, each with its type.
   readonly names = input<Record<string, string>>({})
-  protected readonly packed = signal(false)
 
   private readonly host: HTMLElement = inject(ElementRef).nativeElement
-  private flights: Animation[] = []
 
   constructor() {
     const destroyRef = inject(DestroyRef)
     afterNextRender(() => {
-      const first = this.host.querySelector('.row')!
-      const moves = scrollScene(
-        first,
-        destroyRef,
-        () => this.unpack(),
-        () => this.pack(),
-      )
-      // Already on screen means already unpacking.
-      if (moves && !this.flights.length) this.pack()
+      for (const row of this.host.querySelectorAll('.row')) this.watch(row, destroyRef)
     })
   }
 
-  private pack() {
-    for (const flight of this.flights) flight.cancel()
-    this.flights = []
-    this.packed.set(true)
+  // Each file waits for its own last group, so all its pieces are on screen when they fly.
+  private watch(row: Element, destroyRef: DestroyRef) {
+    let flights: Animation[] = []
+    const pack = () => {
+      for (const flight of flights) flight.cancel()
+      flights = []
+      row.classList.add('packed')
+    }
+    const unpack = () => {
+      row.classList.remove('packed')
+      flights = this.unpack(row)
+    }
+    const moves = scrollScene(row.querySelector('ul:last-child')!, destroyRef, unpack, pack)
+    // Already on screen means already unpacking.
+    if (moves && !flights.length) pack()
   }
 
-  // Every file opens at the same moment, and sends out its own pieces one by one.
-  private unpack() {
-    this.packed.set(false)
-    this.flights = [...this.host.querySelectorAll('.row')].flatMap((row) => {
-      const file = row.querySelector('.file')!.getBoundingClientRect()
-      const y = file.top + file.height / 2
-      return [...row.querySelectorAll('li')].map((piece, i) => {
-        // Leaves from the edge of the file nearest to where it lands.
-        const x = Math.min(Math.max(centre(piece).x, file.left), file.right)
-        return this.fly(piece, { x, y }, i * GAP)
-      })
+  // A file sends out its pieces one by one.
+  private unpack(row: Element): Animation[] {
+    const file = row.querySelector('.file')!.getBoundingClientRect()
+    const y = file.top + file.height / 2
+    return [...row.querySelectorAll('li')].map((piece, i) => {
+      // Leaves from the edge of the file nearest to where it lands.
+      const x = Math.min(Math.max(centre(piece).x, file.left), file.right)
+      return this.fly(piece, { x, y }, i * GAP)
     })
   }
 
