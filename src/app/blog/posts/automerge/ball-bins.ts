@@ -25,7 +25,7 @@ const STEPS = 120
 // Speed in pixels a step below which a ball counts as still.
 const RESTING = 0.02
 // Share of the window height the fullest pile fills.
-const FILL = 0.45
+const FILL = 0.35
 
 // Each bin fills with one ball per merge, falling from across its whole width.
 @Component({

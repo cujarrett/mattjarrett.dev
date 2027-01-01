@@ -5,6 +5,15 @@ body:has(app-blog) {
   background: #262c36;
 }
 
+/* Every blog size is in rem, so the root size sets the scale of the page.
+   - Laptop: 14px, so wide charts keep a margin and fit the screen.
+   - Studio Display: 16px. Phones keep the browser's own size. */
+@media (min-width: 40.0625rem) {
+  html:has(app-blog) {
+    font-size: clamp(87.5%, 0.625vw, 100%);
+  }
+}
+
 app-blog {
   --color-bg: #262c36;
   --color-panel: #1c212a;
