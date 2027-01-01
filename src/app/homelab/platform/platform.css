@@ -113,7 +113,9 @@
 
 @media (min-width: 901px) {
   .show {
-    grid-template-columns: 1fr 1fr;
+    /* The words get the room their longest line needs, and the pair sits in the middle. */
+    grid-template-columns: clamp(300px, 28vw, 450px) minmax(0, 696px);
+    justify-content: center;
     align-items: center;
     gap: min(5vw, 72px);
   }
