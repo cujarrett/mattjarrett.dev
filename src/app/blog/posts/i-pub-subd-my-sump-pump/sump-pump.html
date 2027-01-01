@@ -91,33 +91,6 @@
       height="500"
     />
   </figure>
-  <h3 id="todo">TODO</h3>
-  <p>The plumbing works. Most of the hardening doesn't exist yet.</p>
-  <p>
-    <strong>Webhook auth.</strong> sump-pump-bridge accepts any POST. The Shelly shares the
-    cluster's VLAN, so anything on that network can post a fake reading.
-  </p>
-  <p>
-    <strong>Per-workload credentials.</strong> Only meshed workloads that declare a Topic or
-    Subscription can reach NATS, but once connected they can use any subject. Unmeshed pods can
-    still reach it directly. Api should inject a credential scoped to each workload's subjects.
-  </p>
-  <p>
-    <strong>Subject ownership via Kyverno.</strong> Nothing stops two teams from using the same
-    subject prefix. A Kyverno policy could require a Topic's subjects to match its namespace.
-  </p>
-  <p>
-    <strong>Dead man's switch.</strong> If the bridge crashes, webhooks sent while it's down are
-    lost and nothing alerts. An alert on a stale last_event_timestamp would catch it.
-  </p>
-  <p>
-    <strong>Consumer lag alert.</strong> Unread events drop after maxAge: 720h. Fine for a sump
-    pump, not for anything with consequences.
-  </p>
-  <p>
-    <strong>Replay.</strong> A restarted consumer resumes where it left off. If the Subscription is
-    recreated, deliverPolicy: new skips the history. deliverPolicy: all replays it.
-  </p>
   <hr />
   <h3 id="what-i-actually-learned">What I Actually Learned</h3>
   <p>
