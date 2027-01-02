@@ -120,6 +120,23 @@
   opacity: 0;
 }
 
+/* Tighter spacing, so an iPhone shows the words, the button and the whole map at once. */
+@media (max-width: 900px) {
+  .platform {
+    --section-y: 24px;
+    --section-end: 32px;
+  }
+  .section-header {
+    margin-bottom: 20px;
+  }
+  .show {
+    gap: 20px;
+  }
+  app-sandbox-cta {
+    margin-top: 16px;
+  }
+}
+
 @media (min-width: 901px) {
   .show {
     /* The words get the room their longest line needs, and the pair sits in the middle. */
