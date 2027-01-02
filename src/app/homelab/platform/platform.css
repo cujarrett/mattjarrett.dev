@@ -109,6 +109,12 @@
 .map {
   width: 100%;
   overflow: visible;
+  transition: opacity 0.3s;
+}
+
+/* The finished map fades out before the next build starts from nothing. */
+.map.leaving {
+  opacity: 0;
 }
 
 @media (min-width: 901px) {
@@ -230,7 +236,9 @@
 
 /* Speed: each part flies in from the words and lands at the second it was really ready. */
 .speed .part {
-  animation: fly 0.65s calc(var(--at) - 0.65s) cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  animation:
+    fly 0.65s calc(var(--at) - 0.65s) cubic-bezier(0.3, 0, 0.2, 1) backwards,
+    swell 0.65s calc(var(--at) - 0.65s) backwards;
 }
 
 .speed .landing {
@@ -241,12 +249,21 @@
   animation: appear 0.4s var(--at) backwards;
 }
 
+/* The flight is one unbroken move. The size has its own timing, so its peak never stops the part mid-air. */
 @keyframes fly {
   from {
-    transform: translate(var(--launch-x), var(--launch-y)) scale(0);
+    translate: var(--launch-x) var(--launch-y);
+  }
+}
+
+@keyframes swell {
+  from {
+    scale: 0;
+    animation-timing-function: ease-out;
   }
   50% {
-    transform: translate(calc(var(--launch-x) * 0.4), calc(var(--launch-y) * 0.4)) scale(1.4);
+    scale: 1.4;
+    animation-timing-function: ease-in-out;
   }
 }
 

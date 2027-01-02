@@ -27,7 +27,13 @@
         <app-sandbox-cta />
       </div>
 
-      <svg class="map" [class]="scene()" viewBox="0 0 640 480" aria-hidden="true">
+      <svg
+        class="map"
+        [class]="scene()"
+        [class.leaving]="leaving()"
+        viewBox="0 0 640 480"
+        aria-hidden="true"
+      >
         @for (part of parts(); track part.kind) {
           @if (part.from; as from) {
             <g class="edge" [style.--at]="connected() + 'ms'">

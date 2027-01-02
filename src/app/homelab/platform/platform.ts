@@ -29,6 +29,10 @@ const SCENES: [Scene, number][] = [
 ]
 const BUILD_MS = 3400
 const BURST_MS = 1200
+// How long the finished map takes to fade before the next build. The same time is in the CSS.
+const LEAVE_MS = 300
+// The finished map stays this long at first, so nothing changes while the reader scrolls to it.
+const FIRST_HOLD_MS = 1500
 // Turning each box by this angle packs them evenly, like the seeds of a sunflower.
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 
@@ -110,6 +114,7 @@ export class Platform {
 
   // It starts on the last scene, so the page is complete without motion.
   protected readonly scene = signal<Scene>('live')
+  protected readonly leaving = signal(false)
   // The number on screen, while it counts up.
   protected readonly shown = signal(0)
 
@@ -132,19 +137,26 @@ export class Platform {
         timers = []
         const [scene, ms] = SCENES[turn % SCENES.length]
         this.scene.set(scene)
+        this.leaving.set(false)
         const total = lines[scene].count
         const span = scene === 'speed' ? BUILD_MS : BURST_MS
         const ticks = Math.min(total, 40)
         for (let i = 0; i <= ticks && total; i++)
           later(() => this.shown.set(Math.round((i / ticks) * total)), (i / ticks) * span)
-        later(() => play(turn + 1), ms)
+        next(ms)
       }
-      if (this.turn < 0) play(0)
-      else later(() => play(this.turn + 1), SCENES[this.turn % SCENES.length][1])
+      // at() takes the -1 before the first scene as the last one, which is the scene on screen then.
+      const current = () => SCENES.at(this.turn % SCENES.length)!
+      const next = (ms: number) => {
+        if (current()[0] === 'live') later(() => this.leaving.set(true), ms - LEAVE_MS)
+        later(() => play(this.turn + 1), ms)
+      }
+      next(this.turn < 0 ? FIRST_HOLD_MS : current()[1])
       onCleanup(() => {
         timers.forEach(clearTimeout)
+        this.leaving.set(false)
         // A count cut short by the scroll lands on its real number.
-        this.shown.set(lines[SCENES[this.turn % SCENES.length][0]].count)
+        this.shown.set(lines[current()[0]].count)
       })
     })
     afterNextRender(() => {
