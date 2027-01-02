@@ -202,19 +202,22 @@ describe('Cluster', () => {
 })
 
 describe('Platform', () => {
-  it('rests on how long a real build took, counting an app from when it serves traffic', async () => {
+  it('rests on the invitation, and tells how long a real build took, counting an app from when it serves traffic', async () => {
     // Without a way to see it scroll into view, the page shows the last scene.
     vi.stubGlobal('IntersectionObserver', undefined)
     const el = await render(Platform)
     vi.unstubAllGlobals()
-    expect(el.querySelector('.word')?.textContent).toContain('Live.')
-    expect(el.querySelector('.how')?.textContent).toContain('41 seconds after you click.')
-    expect(el.querySelector('.spoken')?.textContent).toContain('30 demos and counting')
-    // Only the parts of the real build are on the map, and there is a box for each demo.
+    expect(el.querySelector('.word')?.textContent).toContain('Deploy to my homelab.')
+    expect(el.querySelector('.how')?.textContent).toContain(
+      'No ticket. No waiting. Security built in.',
+    )
+    expect(el.querySelector('.spoken')?.textContent).toContain(
+      '41 seconds later, it has everything it needs.',
+    )
+    // Only the parts of the real build are on the map.
     expect([...el.querySelectorAll('.map .name')].map((t) => t.textContent)).toEqual([
       'Go',
       'Redis',
     ])
-    expect(el.querySelectorAll('.platform .box').length).toBe(30)
   })
 })

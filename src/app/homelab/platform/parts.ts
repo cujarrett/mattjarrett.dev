@@ -81,3 +81,21 @@ export const PARTS: Part[] = [
     icon: 'M3 3H21A1 1 0 0 1 22 4V7A1 1 0 0 1 21 8H3A1 1 0 0 1 2 7V4A1 1 0 0 1 3 3ZM4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4',
   },
 ]
+
+// Some of what the platform writes for that demo, by its name in Kubernetes or AWS.
+export const KINDS = [
+  'Deployment',
+  'Service',
+  'HTTPRoute',
+  'ServiceAccount',
+  'ConfigMap',
+  'Secret',
+  'Middleware',
+  'Sidecar',
+  'PeerAuthentication',
+  'AuthorizationPolicy',
+  'Role',
+  'Cluster',
+  'Table',
+  'Bucket',
+]

@@ -15,26 +15,22 @@ import { Reveal } from '../../shared/reveal'
 import { PlatformStats, Stats } from '../stats'
 import { SandboxCta } from './sandbox-cta'
 import { LaunchpadMark } from './launchpad-mark'
-import { PARTS } from './parts'
+import { KINDS, PARTS } from './parts'
 
-type Scene = 'speed' | 'same' | 'safe' | 'live'
+type Scene = 'gap' | 'ask' | 'yours'
 
 // The scenes in order, and how long each stays up. After the last it goes round again.
-// The speed scene plays a real build in its first BUILD_MS.
+// The ask scene plays a real build in its first BUILD_MS.
 const SCENES: [Scene, number][] = [
-  ['speed', 5000],
-  ['same', 3800],
-  ['safe', 3600],
-  ['live', 9000],
+  ['gap', 3600],
+  ['ask', 5400],
+  ['yours', 9000],
 ]
 const BUILD_MS = 3400
-const BURST_MS = 1200
-// How long the finished map takes to fade before the next build. The same time is in the CSS.
+// How long the finished map takes to fade before the story starts over. The same time is in the CSS.
 const LEAVE_MS = 300
 // The finished map stays this long at first, so nothing changes while the reader scrolls to it.
 const FIRST_HOLD_MS = 1500
-// Turning each box by this angle packs them evenly, like the seeds of a sunflower.
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 
 @Component({
   selector: 'app-platform',
@@ -68,52 +64,32 @@ export class Platform {
       : PARTS.map((p) => ({ ...p, at: 0 }))
     return parts.map((p) => ({ ...p, from: parts.find((f) => f.kind === p.from) }))
   })
+  protected readonly kinds = KINDS
   protected readonly connected = computed(() => Math.max(...this.parts().map((p) => p.at)))
 
-  // One box for each demo the platform has built, swirling out from the middle.
-  protected readonly boxes = computed(() => {
-    const count = this.workspaces()?.count ?? 0
-    const gap = 225 / Math.sqrt(count)
-    return Array.from({ length: count }, (_, i) => ({
-      x: gap * Math.sqrt(i + 0.5) * Math.cos(i * GOLDEN_ANGLE),
-      y: gap * Math.sqrt(i + 0.5) * Math.sin(i * GOLDEN_ANGLE),
-      size: gap * 1.1,
-      at: (i / count) * BURST_MS,
-    }))
-  })
-
   protected readonly lines = computed(() => ({
-    speed: {
-      word: 'Speed.',
+    gap: { word: 'Nobody needs a Deployment.', count: 0, how: 'They need an app.' },
+    ask: {
+      word: 'Ask for an app.',
       count: this.seconds(),
-      how: 'seconds from click to live.',
+      how: this.seconds()
+        ? 'seconds later, it has everything it needs.'
+        : 'Get everything it needs.',
     },
-    same: {
-      word: 'Proven.',
-      count: this.boxes().length,
-      how: 'demos and counting.',
-    },
-    safe: {
-      word: 'Security.',
+    yours: {
+      word: 'Deploy to my homelab.',
       count: 0,
-      how: 'Encrypted traffic. No cloud keys.',
-    },
-    live: {
-      word: 'Live.',
-      count: 0,
-      how: `${this.seconds() ? this.seconds() + ' seconds' : 'Under a minute'} after you click.`,
+      how: 'No ticket. No waiting. Security built in.',
     },
   }))
   protected readonly story = computed(() =>
     Object.values(this.lines())
-      .filter((l) => this.seconds() || l.word !== 'Speed.')
-      .filter((l) => this.boxes().length || l.word !== 'Proven.')
       .map((l) => [l.word, l.count || '', l.how].filter(Boolean).join(' '))
       .join(' '),
   )
 
   // It starts on the last scene, so the page is complete without motion.
-  protected readonly scene = signal<Scene>('live')
+  protected readonly scene = signal<Scene>('yours')
   protected readonly leaving = signal(false)
   // The number on screen, while it counts up.
   protected readonly shown = signal(0)
@@ -139,16 +115,15 @@ export class Platform {
         this.scene.set(scene)
         this.leaving.set(false)
         const total = lines[scene].count
-        const span = scene === 'speed' ? BUILD_MS : BURST_MS
         const ticks = Math.min(total, 40)
         for (let i = 0; i <= ticks && total; i++)
-          later(() => this.shown.set(Math.round((i / ticks) * total)), (i / ticks) * span)
+          later(() => this.shown.set(Math.round((i / ticks) * total)), (i / ticks) * BUILD_MS)
         next(ms)
       }
       // at() takes the -1 before the first scene as the last one, which is the scene on screen then.
       const current = () => SCENES.at(this.turn % SCENES.length)!
       const next = (ms: number) => {
-        if (current()[0] === 'live') later(() => this.leaving.set(true), ms - LEAVE_MS)
+        if (current()[0] === 'yours') later(() => this.leaving.set(true), ms - LEAVE_MS)
         later(() => play(this.turn + 1), ms)
       }
       next(this.turn < 0 ? FIRST_HOLD_MS : current()[1])
@@ -172,7 +147,7 @@ export class Platform {
       try {
         this.workspaces.set((await this.stats.platform()).data.workspaces)
       } catch {
-        // The last scene keeps "Under a minute".
+        // The words read well without the numbers.
       }
     })
   }
